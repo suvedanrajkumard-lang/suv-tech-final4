@@ -1,0 +1,70 @@
+name: Build SUV Tech Solutions EXE and APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    name: Build Windows PC Control (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Compile SUV_Tech_Solutions_PC_Control.exe
+        run: |
+          pyinstaller --noconfirm --onefile --windowed `
+            --name "SUV_Tech_Solutions_PC_Control" `
+            --icon "pc_control/assets/suv_logo.ico" `
+            --paths "pc_control" `
+            --hidden-import "qr_pure" `
+            --add-data "pc_control/web;web" `
+            --add-data "pc_control/assets;assets" `
+            pc_control/launcher.py
+
+      - name: Upload Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUV-Tech-Solutions-Windows-EXE
+          path: dist/SUV_Tech_Solutions_PC_Control.exe
+
+  build-android-apk:
+    name: Build Android Referee Client (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android Referee Client APK
+        working-directory: android_referee
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android_referee/app/build/outputs/apk/debug/app-debug.apk SUV_Tech_Solutions_Referee_Client.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUV-Tech-Solutions-Android-APK
+          path: SUV_Tech_Solutions_Referee_Client.apk

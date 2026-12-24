@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SUV Tech Solutions — Broadcast TV Scoreboard</title>
+<style>
+  :root {
+    --bg: #04070E;
+    --panel: #0B1222;
+    --border: #1E3150;
+    --yellow: #FACC15;
+    --cyan: #38BDF8;
+    --green: #22C55E;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .screen { width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+
+  /* BROADCAST TOP RIBBON */
+  .topbar {
+    height: 74px; padding: 0 24px;
+    background: linear-gradient(180deg, #0D1930 0%, #070D1B 100%);
+    border-bottom: 3px solid #1E3A5F;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.6); z-index: 10; flex-shrink: 0;
+  }
+  .brand-box { display: flex; align-items: center; gap: 13px; }
+  .brand-box img {
+    height: 54px; width: 54px; object-fit: contain; border-radius: 11px;
+    background: #FFFFFF; padding: 3px; box-shadow: 0 0 18px rgba(56,189,248,0.35);
+  }
+  .brand-title { font-size: 24px; font-weight: 900; letter-spacing: 1.2px; color: var(--cyan); line-height: 1.05; }
+  .brand-sub { font-size: 11px; color: #CBD5E1; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 2px; }
+
+  .meta-center { text-align: center; }
+  .meta-cat { font-size: 23px; font-weight: 900; color: #FFFFFF; }
+  .meta-stage { font-size: 13px; color: var(--yellow); font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  .meta-right { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    background: linear-gradient(180deg, #162847, #0D1930); border: 1px solid #2D4A78;
+    padding: 7px 14px; border-radius: 8px; font-size: 14px; font-weight: 900; color: #E2E8F0;
+  }
+  .pill.mat { color: var(--yellow); border-color: #A16207; background: linear-gradient(180deg, #332405, #1D1403); }
+  .pill.audio-btn { cursor: pointer; background: #991B1B; border-color: #F87171; color: #FFF; animation: pulse 1.3s infinite; }
+  .fs-btn {
+    background: #1E293B; border: 1px solid #334155; color: #CBD5E1;
+    padding: 7px 11px; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 12px;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+  /* ==================== KYORUGI TV (BIG TIMER + YELLOW LEADER) ==================== */
+  .kyorugi-main {
+    flex: 1; display: grid; grid-template-columns: 1fr minmax(410px, 31vw) 1fr; position: relative; min-height: 0;
+  }
+  .side-col {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px 26px; position: relative; overflow: hidden;
+  }
+  .side-col.blue {
+    background: radial-gradient(circle at 50% 35%, #1649C7 0%, #0A2570 55%, #05133B 100%);
+    border-right: 3px solid #2563EB;
+  }
+  .side-col.red {
+    background: radial-gradient(circle at 50% 35%, #CE1723 0%, #7C0D16 55%, #3B060B 100%);
+    border-left: 3px solid #DC2626;
+  }
+
+  .athlete-hdr {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px; padding: 13px 18px;
+  }
+  .corner-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 900; letter-spacing: 2px;
+    background: rgba(255,255,255,0.18); color: #FFFFFF; margin-bottom: 5px;
+  }
+  .athlete-name { font-size: clamp(26px, 3.5vh, 42px); font-weight: 900; line-height: 1.04; text-transform: uppercase; text-shadow: 0 3px 12px rgba(0,0,0,0.6); }
+  .athlete-club { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.82); margin-top: 2px; }
+
+  .rounds-box { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .rounds-lbl { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: rgba(255,255,255,0.75); }
+  .rounds-dots { display: flex; gap: 9px; }
+  .rdot {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.35);
+  }
+  .rdot.won {
+    background: radial-gradient(circle at 35% 35%, #FEF08A, #EAB308);
+    border-color: #FFFFFF; box-shadow: 0 0 18px rgba(250,204,21,0.95);
+  }
+
+  .score-wrap { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .score-num {
+    font-size: clamp(175px, 29vh, 310px); font-weight: 900; line-height: 0.9;
+    color: #FFFFFF; font-variant-numeric: tabular-nums;
+    text-shadow: 0 14px 36px rgba(0,0,0,0.65);
+  }
+  /* HIGHEST SCORE ALWAYS BRIGHT YELLOW */
+  .score-num.leading {
+    color: var(--yellow) !important;
+    text-shadow: 0 0 52px rgba(250, 204, 21, 0.7), 0 12px 32px rgba(0,0,0,0.75);
+  }
+
+  .stats-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: rgba(0,0,0,0.44); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px; padding: 13px 18px;
+  }
+  .gj-block { display: flex; flex-direction: column; gap: 5px; }
+  .stat-lbl { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #CBD5E1; text-transform: uppercase; }
+  .gj-pips { display: flex; align-items: center; gap: 6px; }
+  .gj-pip { width: 20px; height: 28px; border-radius: 5px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.22); }
+  .gj-pip.on { background: #FACC15; border-color: #FEF08A; box-shadow: 0 0 12px rgba(250,204,21,0.85); }
+  .gj-pip.danger { background: #EF4444; border-color: #FCA5A5; box-shadow: 0 0 14px rgba(239,68,68,0.9); }
+  .gj-num { font-size: 30px; font-weight: 900; color: #FFFFFF; margin-left: 7px; font-variant-numeric: tabular-nums; }
+
+  .ivr-block { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .ivr-cards { display: flex; gap: 6px; }
+  .ivr-card {
+    width: 28px; height: 34px; border-radius: 5px;
+    background: linear-gradient(180deg, #38BDF8, #0284C7); border: 2px solid #E0F2FE;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #061326;
+  }
+  .ivr-card.used { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.25); }
+
+  /* BIG TIMER CENTER TOWER (KYORUGI) */
+  .center-col {
+    background: linear-gradient(180deg, #09101E 0%, #04070E 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 18px 18px; gap: 10px;
+  }
+  .round-tower {
+    width: 100%; background: linear-gradient(180deg, #13223D, #0B1426);
+    border: 2px solid #2A4570; border-radius: 16px; padding: 10px 14px; text-align: center;
+  }
+  .round-lbl { font-size: 13px; font-weight: 900; color: var(--muted); letter-spacing: 2.5px; }
+  .round-num { font-size: 48px; font-weight: 900; color: var(--cyan); line-height: 1.02; }
+  .rule-tag { font-size: 11px; font-weight: 800; color: #94A3B8; letter-spacing: 1px; margin-top: 2px; }
+
+  .clock-tower { width: 100%; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .phase-pill {
+    display: inline-block; align-self: center; padding: 6px 22px; border-radius: 999px;
+    font-size: 14px; font-weight: 900; letter-spacing: 2px; margin-bottom: 12px;
+    background: #1E293B; color: #E2E8F0; border: 1px solid #334155;
+  }
+  .phase-pill.running { background: #14532D; color: #86EFAC; border-color: #22C55E; }
+  .phase-pill.rest { background: #713F12; color: #FEF08A; border-color: #FACC15; }
+  .phase-pill.kyeshi { background: #7C2D12; color: #FDBA74; border-color: #FB923C; }
+  .phase-pill.ivr { background: #4C1D95; color: #DDD6FE; border-color: #A78BFA; }
+
+  .clock-frame {
+    background: #02040A; border: 4px solid #2A4A7C; border-radius: 24px;
+    padding: 24px 12px 18px; box-shadow: inset 0 6px 26px rgba(0,0,0,0.9), 0 0 36px rgba(56,189,248,0.16);
+  }
+  /* MASSIVE ARENA TIMER */
+  .clock-digits {
+    font-size: clamp(115px, 17.5vh, 172px); font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; color: #FFFFFF; line-height: 0.94;
+    text-shadow: 0 0 30px rgba(255,255,255,0.22);
+  }
+  .clock-digits.warn { color: #F87171; text-shadow: 0 0 34px rgba(239,68,68,0.85); }
+  .clock-digits.rest { color: var(--yellow); text-shadow: 0 0 32px rgba(250,204,21,0.65); }
+
+  .clock-progress-track { width: 100%; height: 10px; background: #132038; border-radius: 999px; margin-top: 16px; overflow: hidden; }
+  .clock-progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38BDF8, #2563EB); transition: width 0.35s linear; }
+  .clock-progress-fill.warn { background: linear-gradient(90deg, #EF4444, #F97316); }
+  .clock-progress-fill.rest { background: linear-gradient(90deg, #FACC15, #D97706); }
+
+  .round-history-mini { width: 100%; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .rh-chip { background: #0E182B; border: 1px solid #23385A; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; color: #CBD5E1; }
+
+  .judges-panel { width: 100%; background: #0C1526; border: 1px solid #1E3354; border-radius: 16px; padding: 12px; }
+  .judges-title { font-size: 11px; font-weight: 900; color: var(--muted); text-align: center; letter-spacing: 1.8px; margin-bottom: 9px; }
+  .judges-grid { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .j-led {
+    min-width: 70px; padding: 9px 6px; border-radius: 10px; text-align: center;
+    background: #142038; border: 2px solid #273B5E; font-weight: 900; font-size: 15px;
+    color: #64748B; transition: transform 0.08s ease;
+  }
+  .j-led.online { border-color: #22C55E; color: #E2E8F0; background: #0F2320; }
+  .j-led.flash-blue { background: #2563EB; border-color: #BFDBFE; color: #FFF; transform: scale(1.12); box-shadow: 0 0 18px #3B82F6; }
+  .j-led.flash-red  { background: #DC2626; border-color: #FECACA; color: #FFF; transform: scale(1.12); box-shadow: 0 0 18px #EF4444; }
+
+  /* ==================== POOMSAE TV VIEW (BIG TIMER + 2 ROUNDS) ==================== */
+  .poomsae-main {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    padding: 20px 32px; background: radial-gradient(circle at 50% 0%, #102448 0%, #04070E 72%);
+    min-height: 0;
+  }
+  .p-top-grid {
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch;
+  }
+  .p-ath-card {
+    background: linear-gradient(135deg, rgba(16,32,62,0.95), rgba(9,16,32,0.95));
+    border: 2px solid #234270; border-radius: 22px; padding: 20px 28px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .p-round-badge {
+    display: inline-block; width: fit-content; padding: 5px 14px; border-radius: 999px;
+    background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 900; letter-spacing: 1.8px; margin-bottom: 8px;
+  }
+  .p-ath-name { font-size: clamp(32px, 4.8vh, 52px); font-weight: 900; text-transform: uppercase; color: #FFFFFF; line-height: 1.05; }
+  .p-ath-sub { font-size: 20px; color: var(--cyan); font-weight: 800; margin-top: 6px; }
+  .p-rounds-chips { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .pr-chip {
+    background: #070E1C; border: 1px solid #2A4365; border-radius: 10px;
+    padding: 7px 14px; font-size: 15px; font-weight: 900; color: #CBD5E1;
+  }
+  .pr-chip.active { border-color: var(--cyan); color: #FFFFFF; background: #102344; }
+  .pr-chip.done { border-color: var(--yellow); color: var(--yellow); background: #261D05; }
+
+  /* BIG PROMINENT POOMSAE TIMER CARD */
+  .p-big-timer-card {
+    background: #02050C; border: 4px solid #2B4D82; border-radius: 24px;
+    padding: 16px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 6px 24px rgba(0,0,0,0.85), 0 0 36px rgba(56,189,248,0.18);
+  }
+  .p-timer-lbl { font-size: 13px; font-weight: 900; color: var(--cyan); letter-spacing: 2.2px; text-transform: uppercase; }
+  .p-timer {
+    font-size: clamp(98px, 14.5vh, 148px); font-weight: 900; font-variant-numeric: tabular-nums;
+    line-height: 0.95; color: #FFFFFF; margin: 4px 0;
+  }
+  .p-timer.zone-ok { color: var(--green); text-shadow: 0 0 28px rgba(34,197,94,0.7); }
+  .p-timer.zone-warn { color: #F87171; text-shadow: 0 0 28px rgba(239,68,68,0.8); }
+  .p-timer.rest { color: var(--yellow); text-shadow: 0 0 28px rgba(250,204,21,0.7); }
+  .p-zone-bar { width: 100%; height: 10px; background: #13223D; border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .p-zone-fill { height: 100%; background: var(--cyan); transition: width 0.35s linear; }
+
+  .p-scores-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.2fr; gap: 16px;
+  }
+  .p-card {
+    background: linear-gradient(180deg, #0E1B34, #081021); border: 2px solid #233E68;
+    border-radius: 20px; padding: 18px 14px; text-align: center;
+  }
+  .p-card.total {
+    background: linear-gradient(145deg, #241D07, #0D1426);
+    border: 3px solid var(--yellow); box-shadow: 0 0 36px rgba(250,204,21,0.22);
+  }
+  .p-card-lbl { font-size: 14px; font-weight: 900; letter-spacing: 1.6px; color: var(--muted); }
+  .p-card-val { font-size: clamp(54px, 9vh, 88px); font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .p-card.total .p-card-val { color: var(--yellow); font-size: clamp(64px, 10.5vh, 102px); }
+
+  .p-h2h-strip {
+    display: none; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
+    background: #0C172C; border: 2px solid #2A4365; border-radius: 16px; padding: 10px 22px;
+  }
+  .p-judges-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+  .pj-card { background: #0C1526; border: 2px solid #1E3150; border-radius: 14px; padding: 12px 8px; text-align: center; }
+  .pj-card.submitted { border-color: var(--green); background: linear-gradient(180deg, #0D291E, #081711); }
+  .pj-id { font-size: 15px; font-weight: 900; color: var(--cyan); margin-bottom: 4px; }
+  .pj-line { font-size: 19px; font-weight: 900; color: #FFFFFF; }
+  .pj-line.dropped { text-decoration: line-through; color: #64748B; opacity: 0.65; }
+  .pj-status { font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+  /* OVERLAYS */
+  .overlay {
+    position: fixed; inset: 0; z-index: 90;
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(2, 6, 15, 0.92); backdrop-filter: blur(10px);
+    text-align: center; padding: 32px;
+  }
+  .overlay.show { display: flex; }
+  .cd-num {
+    font-size: 270px; font-weight: 900; color: var(--yellow);
+    text-shadow: 0 0 70px rgba(250, 204, 21, 0.85);
+    animation: pop 0.9s ease-out infinite;
+  }
+  @keyframes pop { 0% { transform: scale(0.75); opacity: 0.4; } 50% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 0.95; } }
+
+  .winner-card {
+    width: min(1020px, 94vw); border-radius: 30px; padding: 40px 48px;
+    border: 4px solid var(--yellow); box-shadow: 0 0 90px rgba(250, 204, 21, 0.35);
+  }
+  .winner-card.blue { background: linear-gradient(145deg, #1D4ED8 0%, #091947 100%); }
+  .winner-card.red  { background: linear-gradient(145deg, #B91C1C 0%, #450A0A 100%); }
+  .winner-card.gold { background: linear-gradient(145deg, #1E293B 0%, #091326 100%); }
+  .w-badge {
+    display: inline-block; background: var(--yellow); color: #09111E;
+    padding: 9px 28px; border-radius: 999px; font-size: 20px; font-weight: 900; letter-spacing: 3px; margin-bottom: 16px;
+  }
+  .w-name { font-size: clamp(46px, 8vh, 80px); font-weight: 900; color: #FFFFFF; text-transform: uppercase; line-height: 1.04; }
+  .w-club { font-size: 26px; font-weight: 800; color: #E2E8F0; margin-top: 8px; }
+  .w-method {
+    margin-top: 20px; font-size: 25px; font-weight: 900; color: var(--yellow);
+    background: rgba(0,0,0,0.42); display: inline-block; padding: 11px 28px; border-radius: 14px; border: 1px solid rgba(250,204,21,0.4);
+  }
+  .w-scoreline { margin-top: 16px; font-size: 22px; font-weight: 800; color: #E2E8F0; }
+  .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .podium-item { background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 16px; }
+  .podium-item.rank1 { border: 2px solid var(--yellow); background: rgba(250,204,21,0.14); }
+
+  /* SCHEDULE / BREAK COUNTDOWN OVERLAY (Match in 5 Min, Lunch Break, etc.) */
+  .sched-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 42px;
+    width: min(1240px, 95vw); flex-wrap: wrap;
+  }
+  .sched-main {
+    flex: 1; min-width: 480px; background: linear-gradient(155deg, #0E1C36 0%, #060C18 100%);
+    border: 4px solid var(--yellow); border-radius: 32px; padding: 38px 46px;
+    box-shadow: 0 0 80px rgba(250,204,21,0.22);
+  }
+  .sched-logo-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px; }
+  .sched-logo-row img { width: 62px; height: 62px; border-radius: 14px; background: #FFF; padding: 3px; }
+  .sched-brand { font-size: 22px; font-weight: 900; color: var(--cyan); letter-spacing: 2px; }
+  .sched-title {
+    font-size: clamp(42px, 7vh, 76px); font-weight: 900; color: var(--yellow);
+    text-transform: uppercase; letter-spacing: 2px; line-height: 1.05;
+  }
+  .sched-sub { font-size: clamp(20px, 3vh, 30px); font-weight: 700; color: #E2E8F0; margin-top: 10px; }
+  .sched-clock {
+    font-size: clamp(112px, 20vh, 200px); font-weight: 900; color: #FFFFFF;
+    font-variant-numeric: tabular-nums; line-height: 1; margin: 18px 0 14px;
+    text-shadow: 0 0 42px rgba(56,189,248,0.4);
+  }
+  .sched-clock.warn { color: #F87171; text-shadow: 0 0 48px rgba(239,68,68,0.85); }
+  .sched-clock.paused { color: var(--yellow); }
+  .sched-bar { width: 100%; height: 14px; background: #14223B; border-radius: 999px; overflow: hidden; }
+  .sched-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #FACC15); transition: width 0.5s linear; }
+
+  .qr-side-card {
+    background: #FFFFFF; color: #050912; border-radius: 26px; padding: 22px;
+    text-align: center; box-shadow: 0 0 50px rgba(56,189,248,0.35); width: 295px;
+  }
+  .qr-side-card img { width: 230px; height: 230px; display: block; margin: 10px auto; image-rendering: pixelated; }
+  .qr-side-title { font-size: 16px; font-weight: 900; letter-spacing: 1px; color: #0B1933; }
+  .qr-side-sub { font-size: 12px; font-weight: 700; color: #334155; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="topbar">
+    <div class="brand-box">
+      <img id="tv-logo" src="/logo.png" alt="SUV Tech Solutions" />
+      <div>
+        <div class="brand-title" id="b-app">SUV TECH SOLUTIONS</div>
+        <div class="brand-sub" id="b-tour">WT TAEKWONDO CHAMPIONSHIP</div>
+      </div>
+    </div>
+    <div class="meta-center">
+      <div class="meta-cat" id="m-cat">Senior Male -68kg</div>
+      <div class="meta-stage" id="m-stage">FINAL — MATCH #101</div>
+    </div>
+    <div class="meta-right">
+      <div class="pill audio-btn" id="audio-unlock-pill" onclick="window.SUVAudio.unlock()">🔇 TAP FOR SOUND</div>
+      <div class="pill mat" id="b-mat">COURT 1</div>
+      <div class="pill" id="m-mode-pill">KYORUGI</div>
+      <button class="fs-btn" onclick="toggleFS()">⛶ FULLSCREEN</button>
+    </div>
+  </div>
+
+  <!-- KYORUGI BROADCAST VIEW -->
+  <div id="view-kyorugi" class="kyorugi-main">
+    <div id="left-col" class="side-col blue"></div>
+    <div class="center-col">
+      <div class="round-tower">
+        <div class="round-lbl">ROUND</div>
+        <div class="round-num" id="k-round">1</div>
+        <div class="rule-tag" id="k-rule-tag">WT BEST OF 3</div>
+      </div>
+      <div class="clock-tower">
+        <div class="phase-pill" id="k-phase">READY</div>
+        <div class="clock-frame">
+          <div class="clock-digits" id="k-clock">02:00</div>
+          <div class="clock-progress-track"><div class="clock-progress-fill" id="k-prog"></div></div>
+        </div>
+      </div>
+      <div class="round-history-mini" id="k-rh-mini"></div>
+      <div class="judges-panel">
+        <div class="judges-title">WI-FI REFEREE SCORING MATRIX</div>
+        <div class="judges-grid" id="k-judges"></div>
+      </div>
+    </div>
+    <div id="right-col" class="side-col red"></div>
+  </div>
+
+  <!-- POOMSAE BROADCAST VIEW (BIG TIMER + 2 ROUNDS) -->
+  <div id="view-poomsae" class="poomsae-main" style="display:none;">
+    <div class="p-top-grid">
+      <div class="p-ath-card">
+        <div class="p-round-badge" id="p-round-badge">ROUND 1 OF 2</div>
+        <div class="p-ath-name" id="p-name">ATHLETE</div>
+        <div class="p-ath-sub" id="p-sub">CLUB • POOMSAE</div>
+        <div class="p-rounds-chips" id="p-rounds-chips"></div>
+      </div>
+      <div class="p-big-timer-card">
+        <div class="p-timer-lbl" id="p-timer-lbl">REVERSE COUNTDOWN</div>
+        <div class="p-timer" id="p-timer">01:30</div>
+        <div class="p-zone-bar"><div class="p-zone-fill" id="p-zone-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="p-scores-grid" id="p-scores-grid">
+      <div class="p-card">
+        <div class="p-card-lbl" id="p-s1-lbl">ACCURACY</div>
+        <div class="p-card-val" id="p-s1-val">—</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-lbl" id="p-s2-lbl">PRESENTATION</div>
+        <div class="p-card-val" id="p-s2-val">—</div>
+      </div>
+      <div class="p-card" id="p-round-tot-card">
+        <div class="p-card-lbl" id="p-rtot-lbl">ROUND SCORE <span id="p-ded-badge" style="color:#F87171;"></span></div>
+        <div class="p-card-val" id="p-rtot-val" style="color:#38BDF8;">—</div>
+      </div>
+      <div class="p-card total">
+        <div class="p-card-lbl" id="p-final-lbl">2-ROUND AVERAGE</div>
+        <div class="p-card-val" id="p-total-val">READY</div>
+      </div>
+    </div>
+
+    <div id="p-h2h-bar" class="p-h2h-strip"></div>
+    <div class="p-judges-row" id="p-judges"></div>
+  </div>
+</div>
+
+<!-- PRE-MATCH COUNTDOWN OVERLAY -->
+<div id="ov-countdown" class="overlay">
+  <div style="font-size:30px;font-weight:900;letter-spacing:5px;color:#38BDF8;margin-bottom:8px;" id="ov-cd-lbl">GET READY — STARTING IN</div>
+  <div class="cd-num" id="ov-cd-num">3</div>
+</div>
+
+<!-- SPECIAL STATUS OVERLAY (IVR / KNOCKDOWN) -->
+<div id="ov-status" class="overlay">
+  <div style="background:#0E192E;border:3px solid #38BDF8;border-radius:26px;padding:40px 60px;max-width:860px;box-shadow:0 0 60px rgba(56,189,248,0.25);">
+    <div id="ov-st-title" style="font-size:48px;font-weight:900;color:#FACC15;">IVR REVIEW</div>
+    <div id="ov-st-body" style="font-size:26px;font-weight:800;color:#E2E8F0;margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- OFFICIAL WINNER OVERLAY -->
+<div id="ov-winner" class="overlay">
+  <div id="winner-card" class="winner-card gold">
+    <div class="w-badge" id="w-badge">OFFICIAL WINNER</div>
+    <div class="w-name" id="w-name">ATHLETE NAME</div>
+    <div class="w-club" id="w-club">CLUB NAME</div>
+    <div class="w-method" id="w-method">PTF — Win by Final Score</div>
+    <div class="w-scoreline" id="w-scoreline"></div>
+    <div class="podium-grid" id="w-podium" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ARENA SCHEDULE / BREAK COUNTDOWN OVERLAY -->
+<div id="ov-schedule" class="overlay">
+  <div class="sched-wrap">
+    <div class="sched-main">
+      <div class="sched-logo-row">
+        <img id="sched-logo" src="/logo.png" alt="SUV Tech Solutions" />
+        <div class="sched-brand" id="sched-brand">SUV TECH SOLUTIONS</div>
+      </div>
+      <div class="sched-title" id="sched-title">MATCH IN 5 MINUTES</div>
+      <div class="sched-sub" id="sched-sub">Please report to Court 1</div>
+      <div class="sched-clock" id="sched-clock">05:00</div>
+      <div class="sched-bar"><div class="sched-fill" id="sched-fill" style="width:100%;"></div></div>
+      <div id="sched-state-lbl" style="margin-top:14px;font-size:16px;font-weight:900;letter-spacing:2px;color:#94A3B8;"></div>
+    </div>
+    <div class="qr-side-card" id="sched-qr-card" style="display:none;">
+      <div class="qr-side-title">SCAN TO JOIN AS REFEREE</div>
+      <img id="sched-qr-img" src="/api/qr.png" alt="QR Code" />
+      <div class="qr-side-sub" id="sched-qr-url">Auto-assigns Judge 1, 2, 3...</div>
+    </div>
+  </div>
+</div>
+
+<!-- STANDALONE TV QR CODE OVERLAY -->
+<div id="ov-qr" class="overlay">
+  <div class="qr-side-card" style="width:min(450px, 90vw);padding:30px;">
+    <div class="qr-side-title" style="font-size:24px;">SUV TECH SOLUTIONS</div>
+    <div style="font-size:14px;font-weight:800;color:#1D4ED8;margin-top:4px;">SCAN QR TO CONNECT REFEREE PHONE</div>
+    <img id="ov-qr-img" src="/api/qr.png" style="width:300px;height:300px;" alt="QR Code" />
+    <div class="qr-side-sub" id="ov-qr-url" style="font-size:14px;">Auto-assigns Judge 1, Judge 2, Judge 3...</div>
+  </div>
+</div>
+
+<script src="/audio.js"></script>
+<script>
+let lastLogoVer = 1;
+window.SUVAudio.watchState(st => {
+  document.getElementById("audio-unlock-pill").style.display = st === "running" ? "none" : "block";
+});
+
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function jLabel(jid) {
+  return (typeof jid === "string" && jid.startsWith("J") && !isNaN(Number(jid.slice(1)))) ? `Judge ${jid.slice(1)}` : jid;
+}
+function toggleFS() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+function buildSideHTML(side, st) {
+  const km = st.kyorugi.match;
+  const kl = st.kyorugi.live;
+  const ks = st.kyorugi.settings;
+  const isB = side === "blue";
+  const score = isB ? kl.blueScore : kl.redScore;
+  const other = isB ? kl.redScore : kl.blueScore;
+  const gj = isB ? kl.blueGamjeom : kl.redGamjeom;
+  const rWon = isB ? kl.blueRoundsWon : kl.redRoundsWon;
+  const ivr = isB ? kl.blueIvr : kl.redIvr;
+  const maxIvr = Math.max(1, ks.ivrQuota || 1);
+  const gjLimit = Math.min(10, Math.max(5, ks.gamjeomLimit || 5));
+  const roundsNeeded = Math.floor((ks.roundsTotal || 3) / 2) + 1;
+
+  let dots = "";
+  for (let i = 0; i < roundsNeeded; i++) dots += `<div class="rdot ${i < rWon ? 'won' : ''}"></div>`;
+  let pips = "";
+  for (let i = 0; i < gjLimit; i++) {
+    const active = i < gj;
+    pips += `<div class="gj-pip ${active && i >= gjLimit - 1 ? 'danger' : (active ? 'on' : '')}"></div>`;
+  }
+  let ivrHtml = "";
+  for (let i = 0; i < maxIvr; i++) ivrHtml += `<div class="ivr-card ${i < ivr ? '' : 'used'}">IVR</div>`;
+
+  return `
+    <div class="athlete-hdr">
+      <div>
+        <span class="corner-tag">${isB ? "CHUNG • BLUE" : "HONG • RED"}</span>
+        <div class="athlete-name">${isB ? km.blueName : km.redName}</div>
+        <div class="athlete-club">${isB ? km.blueClub : km.redClub}</div>
+      </div>
+      <div class="rounds-box">
+        <div class="rounds-lbl">ROUNDS WON</div>
+        <div class="rounds-dots">${dots}</div>
+      </div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-num ${score > other ? 'leading' : ''}">${score}</div>
+    </div>
+    <div class="stats-bar">
+      <div class="gj-block">
+        <div class="stat-lbl">GAM-JEOM</div>
+        <div class="gj-pips">${pips}<span class="gj-num">${gj}</span></div>
+      </div>
+      <div class="ivr-block">
+        <div class="stat-lbl">IVR</div>
+        <div class="ivr-cards">${ivrHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function render(st) {
+  window.SUVAudio.handleStateAudio(st.audio);
+  if ((st.brand.logoVersion || 1) !== lastLogoVer) {
+    lastLogoVer = st.brand.logoVersion;
+    document.getElementById("tv-logo").src = "/logo.png?v=" + lastLogoVer;
+    document.getElementById("sched-logo").src = "/logo.png?v=" + lastLogoVer;
+  }
+
+  document.getElementById("b-app").textContent = (st.brand.appName || "SUV Tech Solutions").toUpperCase();
+  document.getElementById("b-tour").textContent = st.brand.tournament || "";
+  document.getElementById("b-mat").textContent = st.brand.mat || "COURT 1";
+
+  const mode = st.mode;
+  const modeNames = { kyorugi: "KYORUGI", recognized: "RECOGNIZED POOMSAE", freestyle: "FREESTYLE POOMSAE" };
+  document.getElementById("m-mode-pill").textContent = modeNames[mode] || mode.toUpperCase();
+  document.getElementById("view-kyorugi").style.display = mode === "kyorugi" ? "grid" : "none";
+  document.getElementById("view-poomsae").style.display = mode !== "kyorugi" ? "flex" : "none";
+
+  const ovCd = document.getElementById("ov-countdown");
+  const ovSt = document.getElementById("ov-status");
+  const ovWin = document.getElementById("ov-winner");
+  const ovSch = document.getElementById("ov-schedule");
+  const ovQr = document.getElementById("ov-qr");
+  ovCd.classList.remove("show");
+  ovSt.classList.remove("show");
+  ovWin.classList.remove("show");
+  ovSch.classList.remove("show");
+  ovQr.classList.remove("show");
+
+  if (mode === "kyorugi") {
+    const km = st.kyorugi.match;
+    const kl = st.kyorugi.live;
+    const ks = st.kyorugi.settings;
+    document.getElementById("m-cat").textContent = km.category || "";
+    document.getElementById("m-stage").textContent = `${km.stage || ""} — MATCH #${km.matchNumber}`;
+
+    const leftSide = km.flipped ? "red" : "blue";
+    const rightSide = km.flipped ? "blue" : "red";
+    const lEl = document.getElementById("left-col");
+    const rEl = document.getElementById("right-col");
+    lEl.className = "side-col " + leftSide;
+    rEl.className = "side-col " + rightSide;
+    lEl.innerHTML = buildSideHTML(leftSide, st);
+    rEl.innerHTML = buildSideHTML(rightSide, st);
+
+    document.getElementById("k-round").textContent = kl.round > ks.roundsTotal ? "GP" : kl.round;
+    document.getElementById("k-rule-tag").textContent = ks.ruleSystem === "bestof3" ? "WT BEST OF 3" : "CUMULATIVE";
+
+    const phaseMap = {
+      idle: ["READY", ""], precountdown: ["STARTING", "rest"], running: ["LIVE BOUT", "running"],
+      paused: ["KAL-YEO • PAUSED", ""], rest: ["REST BREAK", "rest"], kyeshi: ["KYE-SHI • MEDICAL", "kyeshi"],
+      ivr: ["IVR REVIEW", "ivr"], round_end: ["ROUND ENDED", "rest"], finished: ["MATCH COMPLETE", ""]
+    };
+    const [pTxt, pCls] = phaseMap[kl.phase] || [kl.phase.toUpperCase(), ""];
+    const pEl = document.getElementById("k-phase");
+    pEl.textContent = pTxt; pEl.className = "phase-pill " + pCls;
+
+    const dispTime = kl.phase === "rest" ? kl.restLeft : (kl.phase === "kyeshi" ? kl.kyeshiLeft : kl.timeLeft);
+    const totalTime = kl.phase === "rest" ? (ks.restDuration || 60) : (kl.phase === "kyeshi" ? (ks.kyeshiDuration || 60) : (ks.roundDuration || 120));
+    const pct = Math.max(0, Math.min(100, (dispTime / Math.max(1, totalTime)) * 100));
+    const clkEl = document.getElementById("k-clock");
+    const progEl = document.getElementById("k-prog");
+    clkEl.textContent = fmt(dispTime);
+    const isWarn = dispTime <= 10 && kl.phase === "running";
+    const isRest = kl.phase === "rest";
+    clkEl.className = "clock-digits" + (isRest ? " rest" : (isWarn ? " warn" : ""));
+    progEl.style.width = pct + "%";
+    progEl.className = "clock-progress-fill" + (isRest ? " rest" : (isWarn ? " warn" : ""));
+
+    document.getElementById("k-rh-mini").innerHTML = (kl.roundResults || []).map(r =>
+      `<div class="rh-chip">R${r.round}: <span style="color:#60A5FA;">${r.blue}</span>-<span style="color:#F87171;">${r.red}</span> (${r.method})</div>`
+    ).join("");
+
+    let jHtml = "";
+    for (let i = 1; i <= (ks.judgeCount || 3); i++) {
+      const jid = "J" + i;
+      const online = !!st.judgesOnline[jid];
+      const rec = (kl.recentVotes || []).filter(v => v.judge === jid).slice(-1)[0];
+      let cls = online ? "online" : "";
+      let lbl = jLabel(jid);
+      if (rec) { cls += rec.side === "blue" ? " flash-blue" : " flash-red"; lbl = `${jLabel(jid)} +${rec.points}`; }
+      jHtml += `<div class="j-led ${cls}">${lbl}</div>`;
+    }
+    document.getElementById("k-judges").innerHTML = jHtml;
+
+    if (kl.phase === "precountdown" && kl.preCountLeft > 0) {
+      document.getElementById("ov-cd-lbl").textContent = "GET READY — MATCH STARTING IN";
+      document.getElementById("ov-cd-num").textContent = kl.preCountLeft;
+      ovCd.classList.add("show");
+    } else if (kl.knockdownActive) {
+      document.getElementById("ov-st-title").textContent = `KNOCKDOWN COUNT: ${kl.knockdownCount}`;
+      document.getElementById("ov-st-body").textContent = "Official WT 10-Count In Progress";
+      ovSt.classList.add("show");
+    } else if (kl.phase === "ivr" && kl.ivrRequest) {
+      document.getElementById("ov-st-title").textContent = "INSTANT VIDEO REPLAY (IVR)";
+      document.getElementById("ov-st-body").textContent = `Requested by ${kl.ivrRequest.side === "blue" ? "CHUNG (BLUE)" : "HONG (RED)"} — ${kl.ivrRequest.reason}`;
+      ovSt.classList.add("show");
+    } else if (kl.winner && kl.winner.showOverlay) {
+      const w = kl.winner;
+      const wc = document.getElementById("winner-card");
+      wc.className = "winner-card " + (w.side === "blue" ? "blue" : "red");
+      document.getElementById("w-badge").textContent = `OFFICIAL MATCH WINNER • ${w.side === "blue" ? "CHUNG (BLUE)" : "HONG (RED)"}`;
+      document.getElementById("w-name").textContent = w.name;
+      document.getElementById("w-club").textContent = w.club || "";
+      document.getElementById("w-method").textContent = `${w.method} — ${w.methodName}`;
+      document.getElementById("w-scoreline").textContent = `ROUNDS: BLUE ${w.blueRoundsWon} – ${w.redRoundsWon} RED   |   LAST SCORE: ${w.blueScore} – ${w.redScore}`;
+      document.getElementById("w-podium").style.display = "none";
+      ovWin.classList.add("show");
+    }
+  } else {
+    // RECOGNIZED (2 ROUNDS + REVERSE COUNTDOWN) OR FREESTYLE
+    const pm = st[mode];
+    const cur = pm.current;
+    const sett = pm.settings;
+    document.getElementById("m-cat").textContent = cur.category || "";
+    document.getElementById("p-name").textContent = cur.athleteName || "ATHLETE";
+
+    const tEl = document.getElementById("p-timer");
+    const zFill = document.getElementById("p-zone-fill");
+    const sGrid = document.getElementById("p-scores-grid");
+
+    if (mode === "recognized") {
+      const rTot = Math.max(1, Math.min(3, Number(sett.roundsTotal || 2)));
+      const curR = Math.max(1, Math.min(rTot, Number(cur.round || 1)));
+      const r1 = cur.round1Result;
+      const r2 = cur.round2Result;
+      const r3 = cur.round3Result;
+      const rev = !!cur.revealed;
+      const jKeys = Object.keys(cur.judges).sort();
+      const locked = jKeys.filter(k => cur.judges[k].submitted).length;
+
+      document.getElementById("m-stage").textContent = `RECOGNIZED POOMSAE • ROUND ${curR} OF ${rTot}`;
+      const isDoneRound = (cur.phase === "round1_done" || cur.phase === "round2_done");
+      document.getElementById("p-round-badge").textContent = cur.phase === "rest"
+        ? `REST BEFORE ROUND ${curR}`
+        : (isDoneRound
+            ? `ROUND ${curR} SCORE — OFFICIAL`
+            : (cur.phase === "finished" ? `FINAL RESULT — ${rTot} ${rTot===1?'ROUND':'ROUNDS'} COMPLETE` : `ROUND ${curR} OF ${rTot}`));
+      document.getElementById("p-sub").textContent = `${cur.club}  •  ${cur.poomsae}`;
+
+      let chipsHtml = "";
+      for (let r = 1; r <= curR; r++) {
+        const res = r === 1 ? r1 : (r === 2 ? r2 : r3);
+        const fname = cur["poomsae" + r] || cur.poomsae;
+        chipsHtml += `<div class="pr-chip ${res ? 'done' : 'active'}">R${r} (${fname})${res ? ': ' + res.total.toFixed(3) : (r === curR ? ' • ACTIVE' : '')}</div>`;
+      }
+      document.getElementById("p-rounds-chips").innerHTML = chipsHtml;
+
+      const isRest = cur.phase === "rest";
+      const dispT = isRest ? cur.restLeft : cur.timeLeft;
+      const maxT = isRest ? Math.max(1, sett.restDuration || 30) : Math.max(1, sett.roundDuration || 90);
+      tEl.textContent = fmt(dispT);
+      document.getElementById("p-timer-lbl").textContent = isRest
+        ? `REST COUNTDOWN (ROUND ${curR} NEXT)`
+        : (isDoneRound ? `ROUND ${curR} COMPLETED` : `REVERSE COUNTDOWN • ROUND ${curR}`);
+      tEl.className = "p-timer " + (isRest ? "rest" : (dispT <= 10 ? "zone-warn" : ""));
+      zFill.style.width = Math.max(0, Math.min(100, (dispT / maxT) * 100)) + "%";
+      zFill.style.background = isRest ? "#FACC15" : (dispT <= 10 ? "#EF4444" : "#38BDF8");
+
+      const dedHtml = cur.deductions > 0 ? ` <span style="color:#F87171;">(-${cur.deductions.toFixed(1)})</span>` : "";
+
+      if (curR === 1) {
+        sGrid.style.gridTemplateColumns = "1fr 1fr 1.4fr";
+        document.getElementById("p-round-tot-card").style.display = "none";
+        document.getElementById("p-s1-lbl").textContent = `R1 ACCURACY (${Number(sett.maxAccuracy || 4).toFixed(1)})`;
+        document.getElementById("p-s2-lbl").textContent = `R1 PRESENTATION (${Number(sett.maxPresentation || 6).toFixed(1)})`;
+        document.getElementById("p-final-lbl").innerHTML = (rTot >= 2 ? "ROUND 1 SCORE" : "FINAL SCORE") + dedHtml;
+
+        document.getElementById("p-s1-val").textContent = rev ? cur.finalAccuracy.toFixed(2) : "—";
+        document.getElementById("p-s2-val").textContent = rev ? cur.finalPresentation.toFixed(2) : "—";
+        document.getElementById("p-total-val").textContent = rev ? cur.finalTotal.toFixed(3) : (locked > 0 ? `${locked}/${jKeys.length}` : "READY");
+      } else {
+        sGrid.style.gridTemplateColumns = "1fr 1fr 1.15fr 1.3fr";
+        document.getElementById("p-round-tot-card").style.display = "block";
+        document.getElementById("p-s1-lbl").textContent = `R${curR} ACCURACY (${Number(sett.maxAccuracy || 4).toFixed(1)})`;
+        document.getElementById("p-s2-lbl").textContent = `R${curR} PRESENTATION (${Number(sett.maxPresentation || 6).toFixed(1)})`;
+        document.getElementById("p-rtot-lbl").innerHTML = `ROUND ${curR} SCORE` + dedHtml;
+        document.getElementById("p-final-lbl").textContent = curR === 2 ? "AVERAGE (R1 + R2) / 2" : "AVERAGE (R1 + R2 + R3) / 3";
+
+        document.getElementById("p-s1-val").textContent = rev ? cur.finalAccuracy.toFixed(2) : "—";
+        document.getElementById("p-s2-val").textContent = rev ? cur.finalPresentation.toFixed(2) : "—";
+        document.getElementById("p-rtot-val").textContent = rev ? cur.finalTotal.toFixed(3) : (isRest ? "REST" : `${locked}/${jKeys.length}`);
+        document.getElementById("p-total-val").textContent = (rev && cur.combinedAvg !== null && cur.combinedAvg !== undefined)
+          ? Number(cur.combinedAvg).toFixed(3)
+          : "WAITING";
+      }
+
+      if (cur.phase === "precountdown" && cur.preCountLeft > 0) {
+        document.getElementById("ov-cd-lbl").textContent = `POOMSAE ROUND ${curR} STARTING IN`;
+        document.getElementById("ov-cd-num").textContent = cur.preCountLeft;
+        ovCd.classList.add("show");
+      }
+    } else {
+      // FREESTYLE
+      document.getElementById("m-stage").textContent = `WT FREESTYLE (${sett.judgeCount} JUDGES)`;
+      document.getElementById("p-round-badge").textContent = "FREESTYLE POOMSAE";
+      document.getElementById("p-sub").textContent = `${cur.club}  •  ${cur.musicFile ? "♫ " + cur.musicFile : "Internal Music Ready"}`;
+      document.getElementById("p-rounds-chips").innerHTML = "";
+
+      tEl.textContent = fmt(cur.timer);
+      const isRev = sett.timerDirection === "reverse";
+      document.getElementById("p-timer-lbl").textContent = isRev ? `REVERSE COUNTDOWN (${sett.timeMax}s)` : `TARGET ZONE: ${sett.timeMin}s – ${sett.timeMax}s`;
+      const ok = !isRev && cur.timer >= sett.timeMin && cur.timer <= sett.timeMax;
+      const warn = isRev ? (cur.timer <= 10) : (cur.timer > sett.timeMax);
+      tEl.className = "p-timer " + (ok ? "zone-ok" : (warn ? "zone-warn" : ""));
+      zFill.style.width = Math.min(100, (cur.timer / Math.max(1, sett.timeMax)) * 100) + "%";
+      zFill.style.background = ok ? "#22C55E" : (warn ? "#EF4444" : "#38BDF8");
+
+      sGrid.style.gridTemplateColumns = "1fr 1fr 1.4fr";
+      document.getElementById("p-round-tot-card").style.display = "none";
+      document.getElementById("p-s1-lbl").textContent = `TECHNICAL (${Number(sett.maxTechnical || 6).toFixed(1)})`;
+      document.getElementById("p-s2-lbl").textContent = `PRESENTATION (${Number(sett.maxPresentation || 4).toFixed(1)})`;
+      document.getElementById("p-final-lbl").innerHTML = `FINAL SCORE ${cur.deductions > 0 ? '<span style="color:#F87171;">(-'+cur.deductions.toFixed(1)+')</span>' : ''}`;
+
+      const rev = !!cur.revealed;
+      const jKeys = Object.keys(cur.judges).sort();
+      const locked = jKeys.filter(k => cur.judges[k].submitted).length;
+      document.getElementById("p-s1-val").textContent = rev ? cur.finalTech.toFixed(2) : "—";
+      document.getElementById("p-s2-val").textContent = rev ? cur.finalPres.toFixed(2) : "—";
+      document.getElementById("p-total-val").textContent = rev ? cur.finalTotal.toFixed(3) : `${locked}/${jKeys.length}`;
+
+      if (cur.phase === "precountdown" && cur.preCountLeft > 0) {
+        document.getElementById("ov-cd-lbl").textContent = "FREESTYLE STARTING IN";
+        document.getElementById("ov-cd-num").textContent = cur.preCountLeft;
+        ovCd.classList.add("show");
+      }
+    }
+
+    // H2H Strip
+    const h2hBar = document.getElementById("p-h2h-bar");
+    if (mode === "recognized" && sett.matchFormat === "h2h") {
+      const h = pm.h2h;
+      h2hBar.style.display = "grid";
+      h2hBar.innerHTML = `
+        <div style="text-align:left;"><span style="color:#60A5FA;font-weight:900;font-size:19px;">CHUNG: ${h.blueName}</span><div style="font-size:14px;color:#CBD5E1;">R1: ${h.blueScore1 ?? "--"} | R2: ${h.blueScore2 ?? "--"}${h.blueScore3 != null ? " | R3: " + h.blueScore3 : ""} | <strong style="color:#FACC15;">AVG: ${h.blueAvg !== null ? Number(h.blueAvg).toFixed(3) : "--"}</strong></div></div>
+        <div style="font-size:20px;font-weight:900;color:#64748B;">VS</div>
+        <div style="text-align:right;"><span style="color:#F87171;font-weight:900;font-size:19px;">HONG: ${h.redName}</span><div style="font-size:14px;color:#CBD5E1;">R1: ${h.redScore1 ?? "--"} | R2: ${h.redScore2 ?? "--"}${h.redScore3 != null ? " | R3: " + h.redScore3 : ""} | <strong style="color:#FACC15;">AVG: ${h.redAvg !== null ? Number(h.redAvg).toFixed(3) : "--"}</strong></div></div>
+      `;
+    } else {
+      h2hBar.style.display = "none";
+    }
+
+    // Judges Row
+    const rev = !!cur.revealed;
+    const jKeys = Object.keys(cur.judges).sort();
+    const d1 = mode === "recognized" ? (cur.droppedAcc || []) : (cur.droppedTech || []);
+    const d2 = cur.droppedPres || [];
+    document.getElementById("p-judges").innerHTML = jKeys.map(jid => {
+      const j = cur.judges[jid];
+      let v1, v2;
+      if (mode === "recognized") {
+        v1 = Number(j.acc || 0);
+        v2 = Number(j.sp || 0) + Number(j.rt || 0) + Number(j.ee || 0);
+      } else {
+        v1 = [1,2,3,4,5,6].reduce((a, i) => a + Number(j["t"+i] || 0), 0);
+        v2 = [1,2,3,4].reduce((a, i) => a + Number(j["p"+i] || 0), 0);
+      }
+      return `
+        <div class="pj-card ${j.submitted ? 'submitted' : ''}">
+          <div class="pj-id">${jLabel(jid)} ${j.submitted ? "✓" : ""}</div>
+          ${rev ? `
+            <div class="pj-line ${d1.includes(jid) ? 'dropped' : ''}">${mode === "recognized" ? "ACC" : "TEC"}: ${v1.toFixed(2)}</div>
+            <div class="pj-line ${d2.includes(jid) ? 'dropped' : ''}">PRE: ${v2.toFixed(2)}</div>
+          ` : `<div class="pj-status">${j.submitted ? "OK / LOCKED ✓" : "SCORING..."}</div>`}
+        </div>
+      `;
+    }).join("");
+
+    if (pm.winner && pm.winner.showOverlay) {
+      const w = pm.winner;
+      const wc = document.getElementById("winner-card");
+      wc.className = "winner-card " + (w.side === "blue" ? "blue" : (w.side === "red" ? "red" : "gold"));
+      document.getElementById("w-badge").textContent = mode === "recognized" ? "RECOGNIZED POOMSAE WINNER" : "FREESTYLE POOMSAE WINNER";
+      document.getElementById("w-name").textContent = w.name;
+      document.getElementById("w-club").textContent = `${w.club || ""}  •  ${w.category || ""}`;
+      document.getElementById("w-method").textContent = `FINAL SCORE: ${Number(w.score || 0).toFixed(3)}`;
+      document.getElementById("w-scoreline").textContent = w.subtitle || "";
+      const pod = document.getElementById("w-podium");
+      if (w.podium && w.podium.length > 0) {
+        const medals = ["🥇 GOLD", "🥈 SILVER", "🥉 BRONZE"];
+        pod.style.display = "grid";
+        pod.innerHTML = w.podium.slice(0, 3).map((p, idx) => `
+          <div class="podium-item ${idx === 0 ? 'rank1' : ''}">
+            <div style="font-size:15px;font-weight:900;color:#FACC15;">${medals[idx] || ("#" + (idx+1))}</div>
+            <div style="font-size:22px;font-weight:900;margin-top:4px;">${p.name}</div>
+            <div style="font-size:14px;color:#94A3B8;">${p.club}</div>
+            <div style="font-size:28px;font-weight:900;color:#38BDF8;margin-top:6px;">${Number(p.total).toFixed(3)}</div>
+          </div>
+        `).join("");
+      } else {
+        pod.style.display = "none";
+      }
+      ovWin.classList.add("show");
+    }
+  }
+  if (st.schedule && st.schedule.active) {
+    const sc = st.schedule;
+    document.getElementById("sched-brand").textContent = (st.brand.appName || "SUV Tech Solutions").toUpperCase();
+    document.getElementById("sched-title").textContent = sc.title || "BREAK";
+    document.getElementById("sched-sub").textContent = sc.subtitle || "";
+    const scClk = document.getElementById("sched-clock");
+    scClk.textContent = fmt(sc.timeLeft);
+    scClk.className = "sched-clock" + (sc.timeLeft <= 60 ? " warn" : (sc.paused ? " paused" : ""));
+    const pct = Math.max(0, Math.min(100, (sc.timeLeft / Math.max(1, sc.duration || 1)) * 100));
+    document.getElementById("sched-fill").style.width = pct + "%";
+    document.getElementById("sched-state-lbl").textContent = sc.timeLeft === 0 ? "TIME UP — RESUMING NOW" : (sc.paused ? "PAUSED" : (st.brand.mat || "COURT 1"));
+    const qCard = document.getElementById("sched-qr-card");
+    if (sc.showQr) {
+      qCard.style.display = "block";
+      if (!qCard.dataset.loaded) {
+        document.getElementById("sched-qr-img").src = "/api/qr.png?t=" + Date.now();
+        qCard.dataset.loaded = "1";
+      }
+    } else {
+      qCard.style.display = "none";
+    }
+    ovSch.classList.add("show");
+  } else if (st.showQrOnTv) {
+    const qImg = document.getElementById("ov-qr-img");
+    if (!qImg.dataset.loaded) {
+      qImg.src = "/api/qr.png?t=" + Date.now();
+      qImg.dataset.loaded = "1";
+    }
+    ovQr.classList.add("show");
+  }
+}
+
+fetch("/api/info").then(r => r.json()).then(d => {
+  if (d.qrUrl) {
+    document.getElementById("sched-qr-url").textContent = d.qrUrl;
+    document.getElementById("ov-qr-url").textContent = d.qrUrl;
+  }
+}).catch(() => {});
+
+// ZERO-LATENCY WEBSOCKET CONNECTION WITH AUTO-RECONNECT + SSE FALLBACK
+function connectLive() {
+  const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+  let ws = null;
+  let fallback = false;
+  try {
+    ws = new WebSocket(`${wsProto}//${location.host}/ws`);
+    ws.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (_) {} };
+    ws.onclose = () => { if (!fallback) setTimeout(connectLive, 1000); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+  } catch (_) {
+    fallback = true;
+    const es = new EventSource("/api/events");
+    es.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (_) {} };
+    es.onerror = () => { es.close(); setTimeout(connectLive, 1500); };
+  }
+}
+connectLive();
+</script>
+</body>
+</html>

@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SUV Tech Solutions — WT TKD Pro Control Console v8</title>
+<style>
+  :root {
+    --bg: #050912;
+    --panel: #0C1526;
+    --card: #122038;
+    --border: #203659;
+    --blue: #1D4ED8;
+    --red: #DC2626;
+    --yellow: #FACC15;
+    --green: #16A34A;
+    --cyan: #38BDF8;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* TOP PRO HEADER */
+  .nav {
+    background: linear-gradient(180deg, #0E1B34 0%, #070E1C 100%);
+    border-bottom: 2px solid #223B63;
+    padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand img { width: 46px; height: 46px; background: #fff; border-radius: 10px; padding: 2px; object-fit: contain; box-shadow: 0 0 14px rgba(56,189,248,0.3); }
+  .brand-title { font-size: 19px; font-weight: 900; color: var(--cyan); letter-spacing: 0.9px; line-height: 1.05; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 800; letter-spacing: 0.6px; }
+
+  .mode-tabs { display: flex; gap: 5px; background: #060C18; padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
+  .mode-tab {
+    padding: 8px 14px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-weight: 900; font-size: 12px; letter-spacing: 0.5px; cursor: pointer;
+  }
+  .mode-tab.active { background: linear-gradient(180deg, #2563EB, #1D4ED8); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,0.45); }
+
+  .nav-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .lan-badge {
+    background: #092418; border: 1px solid #15803D; color: #86EFAC;
+    padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 900;
+    font-family: Consolas, monospace; cursor: pointer;
+  }
+  .btn {
+    border: 1px solid #334869; border-radius: 8px; padding: 8px 12px; font-weight: 800; font-size: 12px;
+    cursor: pointer; color: #F1F5F9; background: linear-gradient(180deg, #1E2E4A, #152238);
+    transition: filter 0.08s ease, transform 0.06s ease;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-blue { background: linear-gradient(180deg, #2563EB, #1D4ED8); border-color: #60A5FA; color: #fff; }
+  .btn-red { background: linear-gradient(180deg, #EF4444, #B91C1C); border-color: #FCA5A5; color: #fff; }
+  .btn-green { background: linear-gradient(180deg, #22C55E, #15803D); border-color: #86EFAC; color: #fff; }
+  .btn-amber { background: linear-gradient(180deg, #F59E0B, #B45309); border-color: #FDE047; color: #fff; }
+  .btn-purple { background: linear-gradient(180deg, #7C3AED, #5B21B6); border-color: #C4B5FD; color: #fff; }
+  .btn-cyan { background: linear-gradient(180deg, #0284C7, #0369A1); border-color: #38BDF8; color: #fff; }
+  .btn-okend {
+    background: linear-gradient(180deg, #10B981, #047857); border: 2px solid #6EE7B7; color: #FFFFFF;
+    font-weight: 900; letter-spacing: 0.7px; box-shadow: 0 0 16px rgba(16,185,129,0.35);
+  }
+  .btn-lg { padding: 11px 15px; font-size: 13px; }
+
+  .main { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; max-width: 1740px; width: 100%; margin: 0 auto; }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
+  }
+  .tb-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .banner { border-radius: 12px; padding: 11px 16px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .banner.win { background: linear-gradient(90deg, #422006, #713F12, #422006); border: 2px solid var(--yellow); }
+  .banner.ivr { background: linear-gradient(90deg, #2E1065, #4C1D95, #2E1065); border: 2px solid #A78BFA; }
+
+  /* KYORUGI 3-COLUMN CONSOLE */
+  .k-grid { display: grid; grid-template-columns: 1fr 375px 1fr; gap: 12px; }
+  @media (max-width: 1150px) { .k-grid { grid-template-columns: 1fr; } }
+
+  .side-panel {
+    border-radius: 18px; padding: 15px; display: flex; flex-direction: column; gap: 11px;
+    border: 2px solid transparent; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .side-panel.blue { background: radial-gradient(circle at 50% 15%, #1540B0 0%, #091B52 75%); border-color: #2563EB; }
+  .side-panel.red  { background: radial-gradient(circle at 50% 15%, #B8141E 0%, #4A0910 75%); border-color: #DC2626; }
+
+  .sp-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .sp-tag { font-size: 10px; font-weight: 900; letter-spacing: 1.8px; opacity: 0.85; background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 5px; display: inline-block; margin-bottom: 4px; }
+  .sp-name { font-size: 22px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+  .sp-club { font-size: 12px; color: rgba(255,255,255,0.78); font-weight: 700; margin-top: 2px; }
+  .sp-dots { display: flex; gap: 6px; margin-top: 4px; justify-content: flex-end; }
+  .sp-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.3); }
+  .sp-dot.won { background: var(--yellow); border-color: #FFF; box-shadow: 0 0 10px var(--yellow); }
+
+  .sp-score-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 10px 18px;
+  }
+  .sp-score { font-size: 84px; font-weight: 900; line-height: 0.95; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .sp-score.lead { color: var(--yellow); text-shadow: 0 0 28px rgba(250,204,21,0.55); }
+
+  .gj-mini-wrap { text-align: right; }
+  .gj-mini-pips { display: flex; gap: 4px; justify-content: flex-end; margin: 4px 0; }
+  .gj-mpip { width: 13px; height: 20px; border-radius: 3px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); }
+  .gj-mpip.on { background: var(--yellow); border-color: #FEF08A; }
+  .gj-mpip.danger { background: #EF4444; border-color: #FCA5A5; }
+  .gj-mini-num { font-size: 24px; font-weight: 900; color: #FCA5A5; }
+
+  .hit-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .hit-chip { background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800; color: #E2E8F0; }
+
+  .pt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .pt-btn {
+    padding: 12px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(0,0,0,0.38); color: #fff; font-weight: 900; font-size: 15px; cursor: pointer;
+  }
+  .pt-btn:hover { background: rgba(255,255,255,0.16); }
+  .pt-btn:active { transform: scale(0.95); }
+  .pt-btn.spec { background: rgba(250,204,21,0.2); border-color: var(--yellow); color: var(--yellow); }
+  .pt-btn.corr { background: rgba(15,23,42,0.55); color: #CBD5E1; font-size: 13px; }
+  .gj-controls { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 7px; }
+
+  /* CENTRAL CLOCK TOWER */
+  .center-panel {
+    background: linear-gradient(180deg, #0E192E 0%, #091120 100%);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 13px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .clock-screen {
+    background: #02050B; border: 2px solid #243E68; border-radius: 14px;
+    padding: 11px 10px; text-align: center; cursor: pointer;
+  }
+  .clock-phase { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: var(--cyan); }
+  .clock-digits { font-size: 68px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; margin: 4px 0; }
+  .clock-digits.rest { color: var(--yellow); }
+  .clock-digits.warn { color: #F87171; }
+  .prog-track { width: 100%; height: 6px; background: #13223D; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .prog-fill { height: 100%; width: 100%; background: var(--cyan); transition: width 0.35s linear; }
+
+  .c-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .c-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+  .judge-box { background: #081020; border: 1px solid #1E3150; border-radius: 12px; padding: 9px; }
+  .judge-leds { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .jled { padding: 6px 10px; border-radius: 8px; background: #111D35; border: 2px solid #263A5C; font-size: 12px; font-weight: 900; color: #64748B; }
+  .jled.on { border-color: #22C55E; color: #86EFAC; background: #0B231A; }
+  .jled.fb { background: #2563EB; color: #fff; border-color: #BFDBFE; transform: scale(1.08); }
+  .jled.fr { background: #DC2626; color: #fff; border-color: #FECACA; transform: scale(1.08); }
+
+  .kb-strip { font-size: 10px; color: var(--muted); text-align: center; font-weight: 700; }
+
+  .lower-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+  @media (max-width: 1024px) { .lower-grid { grid-template-columns: 1fr; } }
+  .box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .box-title { font-size: 12px; font-weight: 900; letter-spacing: 1.2px; color: var(--cyan); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .hit-log { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+  .hit-item { display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; background: #081020; border-left: 3px solid #475569; }
+  .hit-item.blue { border-left-color: #3B82F6; }
+  .hit-item.red  { border-left-color: #EF4444; }
+
+  /* POOMSAE DESK (2 ROUNDS + BIG REVERSE CLOCK) */
+  .p-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  @media (max-width: 1100px) { .p-layout { grid-template-columns: 1fr; } }
+  .p-clock-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #040914; border: 2px solid #24406B; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
+  }
+  .p-clock-num { font-size: 52px; font-weight: 900; font-family: Consolas, monospace; color: var(--yellow); line-height: 1; }
+  .p-big-scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .pbs-card { background: #081122; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .pbs-card.tot { border: 2px solid var(--yellow); background: #1B1606; }
+  .pbs-lbl { font-size: 10px; color: var(--muted); font-weight: 900; letter-spacing: 0.8px; }
+  .pbs-val { font-size: 32px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .pbs-card.tot .pbs-val { color: var(--yellow); }
+
+  .r-pill { padding: 7px 14px; border-radius: 9px; border: 1px solid #334E78; background: #091326; color: #CBD5E1; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .r-pill.active { background: #1D4ED8; border-color: #60A5FA; color: #FFF; }
+  .r-pill.done { border-color: var(--yellow); color: var(--yellow); }
+
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tbl th, table.tbl td { padding: 7px 8px; border-bottom: 1px solid #1C2E4A; text-align: left; }
+  table.tbl th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; }
+  .dropped-txt { text-decoration: line-through; color: #64748B; opacity: 0.7; }
+
+  .music-box { background: #081224; border: 1px solid #26426B; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  #music-viz { width: 100%; height: 60px; background: #030710; border-radius: 9px; display: block; margin-top: 8px; border: 1px solid #192C4A; }
+
+  /* MODALS & SETTINGS TABS */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2, 6, 15, 0.84); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #0D182C; border: 2px solid #2B4875; border-radius: 18px;
+    width: min(840px, 96vw); max-height: 92vh; overflow-y: auto; padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+  }
+  .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #1E3150; padding-bottom: 10px; }
+  .modal-title { font-size: 17px; font-weight: 900; color: var(--cyan); }
+  .stabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stab { padding: 8px 14px; border-radius: 8px; border: 1px solid #2A4365; background: #070E1C; color: #94A3B8; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .stab.active { background: #1D4ED8; border-color: #60A5FA; color: #FFF; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .field input, .field select {
+    background: #060D1A; border: 1px solid #2C446B; color: #F8FAFC;
+    padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  }
+  .win-method-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
+  .wm-btn { padding: 10px; border-radius: 10px; border: 1px solid #2F466B; background: #111F38; color: #E2E8F0; cursor: pointer; text-align: left; }
+  .wm-btn.sel { border: 2px solid var(--yellow); background: #2D2206; color: var(--yellow); }
+  .wm-code { font-size: 16px; font-weight: 900; }
+  .wm-desc { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+  .banner.sched { background: linear-gradient(90deg, #0C2545, #173F6E, #0C2545); border: 2px solid #38BDF8; }
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .preset-btn {
+    padding: 10px 8px; border-radius: 10px; border: 1px solid #2D4A78; background: #0B162B;
+    color: #F1F5F9; cursor: pointer; text-align: left; font-weight: 800; font-size: 12px;
+  }
+  .preset-btn:hover { border-color: #FACC15; background: #14274A; }
+  .preset-btn small { display: block; color: #FACC15; font-size: 11px; margin-top: 3px; font-family: Consolas, monospace; }
+  .qr-modal-grid { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 680px) { .qr-modal-grid { grid-template-columns: 1fr; } }
+  .qr-box-white { background: #FFFFFF; border-radius: 16px; padding: 14px; text-align: center; }
+  .qr-box-white img { width: 220px; height: 220px; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .court-select {
+    background: linear-gradient(180deg, #332405, #1D1403); border: 1.5px solid #FACC15;
+    color: #FACC15; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 900;
+    cursor: pointer; letter-spacing: 0.5px;
+  }
+  .court-select option { background: #0C1526; color: #F8FAFC; font-weight: 800; }
+  .next-q-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: #0B1B36; border: 1px solid #2D518A; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 10px; font-size: 12px;
+  }
+  .csv-box {
+    margin-top: 14px; border: 1.5px dashed #2E5288; background: #071122;
+    border-radius: 12px; padding: 12px;
+  }
+  .csv-box textarea {
+    width: 100%; min-height: 92px; background: #040914; border: 1px solid #2C446B;
+    color: #E2E8F0; border-radius: 8px; padding: 8px; font-family: Consolas, monospace;
+    font-size: 12px; margin-top: 8px; resize: vertical;
+  }
+  .ip-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .ip-chip {
+    padding: 5px 9px; border-radius: 8px; border: 1px solid #2E4A75; background: #081326;
+    color: #CBD5E1; font-size: 11px; font-family: Consolas, monospace; font-weight: 800; cursor: pointer;
+  }
+  .ip-chip.active { border-color: #22C55E; background: #0B2619; color: #86EFAC; }
+</style>
+</head>
+<body>
+<datalist id="wt-poomsae-datalist"></datalist>
+
+<div class="nav">
+  <div class="brand">
+    <img id="nav-logo" src="/logo.png" alt="SUV Tech Solutions" />
+    <div>
+      <div class="brand-title">SUV TECH SOLUTIONS</div>
+      <div class="brand-sub" id="nav-sub">WT TAEKWONDO PRO v8 • ZERO-LATENCY</div>
+    </div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-kyorugi" onclick="setMode('kyorugi')">KYORUGI (TKD WiFi)</button>
+    <button class="mode-tab" id="tab-recognized" onclick="setMode('recognized')">RECOGNIZED (1/2/3 ROUNDS)</button>
+    <button class="mode-tab" id="tab-freestyle" onclick="setMode('freestyle')">FREESTYLE POOMSAE</button>
+  </div>
+
+  <div class="nav-right">
+    <select class="court-select" id="global-court-select" onchange="onGlobalCourtChange(this.value)" title="Change Court Number (Live on TV, Phones & Launcher)"></select>
+    <span class="lan-badge" id="lan-badge" onclick="openQrModal()" title="Open QR Code & Auto-Assigned Judges">📡 LAN...</span>
+    <button class="btn btn-cyan" onclick="openQrModal()">▦ QR CONNECT</button>
+    <button class="btn btn-purple" onclick="openModal('modal-schedule')">⏱ BREAK / 5-MIN</button>
+    <button class="btn btn-amber" onclick="window.open('/tv','_blank')">📺 TV MODE</button>
+    <button class="btn" onclick="window.open('/referee?auto=1','_blank')">📱 REFEREE</button>
+    <button class="btn btn-red" onclick="testBuzzer()">🔊 BUZZER</button>
+    <button class="btn" onclick="openModal('modal-settings')">⚙ SETTINGS</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- ACTIVE GLOBAL BREAK / 5-MIN COUNTDOWN BAR -->
+  <div id="global-sched-bar" class="banner sched">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#38BDF8;letter-spacing:1.6px;">ACTIVE TV COUNTDOWN OVERLAY</div>
+      <div style="font-size:19px;font-weight:900;"><span id="gsb-title">MATCH IN 5 MINUTES</span> — <span id="gsb-clock" style="color:#FACC15;font-family:Consolas,monospace;">05:00</span></div>
+    </div>
+    <div class="tb-group">
+      <button class="btn" onclick="act({action:'schedule_adjust',delta:-60})">-1m</button>
+      <button class="btn" onclick="act({action:'schedule_adjust',delta:60})">+1m</button>
+      <button class="btn btn-amber" id="gsb-pause-btn" onclick="act({action:'schedule_pause'})">⏸ PAUSE</button>
+      <button class="btn btn-cyan" onclick="act({action:'schedule_toggle_qr'})">▦ QR ON TV</button>
+      <button class="btn btn-red" onclick="act({action:'schedule_stop'})">⏹ STOP &amp; HIDE</button>
+    </div>
+  </div>
+
+  <!-- ==================== KYORUGI SECTION ==================== -->
+  <div id="sec-kyorugi">
+    <div id="k-winner-banner" class="banner win" style="margin-bottom:10px;">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#FACC15;letter-spacing:1.8px;">OFFICIAL MATCH WINNER DECLARED</div>
+        <div id="k-wb-text" style="font-size:19px;font-weight:900;"></div>
+      </div>
+      <div class="tb-group">
+        <button class="btn btn-amber" onclick="act({action:'kyorugi_toggle_winner_overlay'})">SHOW / HIDE TV</button>
+        <button class="btn btn-red" onclick="act({action:'kyorugi_undo_winner'})">UNDO WINNER</button>
+        <button class="btn btn-okend" onclick="act({action:'kyorugi_ok_end', endType:'next'})">✓ OK END → NEXT MATCH</button>
+      </div>
+    </div>
+
+    <div id="k-ivr-bar" class="banner ivr" style="margin-bottom:10px;">
+      <div id="k-ivr-text" style="font-weight:900;font-size:15px;">IVR REVIEW IN PROGRESS</div>
+      <div class="tb-group">
+        <button class="btn btn-green" onclick="act({action:'kyorugi_ivr_resolve', accepted:true})">✓ ACCEPT (KEEP CARD)</button>
+        <button class="btn btn-red" onclick="act({action:'kyorugi_ivr_resolve', accepted:false})">✕ REJECT (LOSE CARD)</button>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-bottom:12px;">
+      <div class="tb-group">
+        <span style="font-weight:900;color:#38BDF8;font-size:14px;" id="k-match-hdr">MATCH #101 • Senior Male -68kg • FINAL</span>
+      </div>
+      <div class="tb-group">
+        <button class="btn btn-blue" onclick="openSetupModal()">📝 SETUP &amp; QUEUE</button>
+        <button class="btn btn-okend" onclick="openModal('modal-okend')">✓ OK / END</button>
+        <button class="btn btn-amber" onclick="openWinnerModal()">🏆 WINNER (11 CODES)</button>
+        <button class="btn btn-purple" onclick="openIvrModal()">🎥 IVR</button>
+        <button class="btn" onclick="act({action:'kyorugi_flip'})">⇄ FLIP</button>
+        <button class="btn" id="btn-undo" onclick="act({action:'kyorugi_undo'})" disabled>↶ UNDO</button>
+        <button class="btn" onclick="openHistoryModal()">📜 HISTORY (<span id="k-hist-cnt">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="k-grid">
+      <div id="k-left-panel" class="side-panel blue"></div>
+
+      <div class="center-panel">
+        <div class="clock-screen" onclick="promptEditClock()" title="Click to directly edit clock time">
+          <div class="clock-phase" id="kc-phase">ROUND 1 • READY (CLICK TIME TO EDIT)</div>
+          <div class="clock-digits" id="kc-clock">02:00</div>
+          <div class="prog-track"><div class="prog-fill" id="kc-prog"></div></div>
+        </div>
+
+        <div class="c-row2">
+          <button class="btn btn-green btn-lg" onclick="act({action:'kyorugi_start'})">▶ START / RESUME</button>
+          <button class="btn btn-amber btn-lg" onclick="act({action:'kyorugi_pause'})">⏸ PAUSE</button>
+        </div>
+
+        <div class="c-row4">
+          <button class="btn" onclick="act({action:'kyorugi_adjust_time', delta:-5})">-5s</button>
+          <button class="btn" onclick="act({action:'kyorugi_adjust_time', delta:-1})">-1s</button>
+          <button class="btn" onclick="act({action:'kyorugi_adjust_time', delta:1})">+1s</button>
+          <button class="btn" onclick="act({action:'kyorugi_adjust_time', delta:5})">+5s</button>
+        </div>
+
+        <!-- PROMINENT OK / END ROW -->
+        <div class="c-row2">
+          <button class="btn btn-okend btn-lg" onclick="openModal('modal-okend')">✓ OK / END</button>
+          <button class="btn btn-cyan btn-lg" onclick="act({action:'kyorugi_golden_point'})">⚡ GOLDEN PT</button>
+        </div>
+
+        <div class="c-row2">
+          <button class="btn btn-purple" onclick="act({action:'kyorugi_kyeshi'})">🩹 KYE-SHI</button>
+          <button class="btn btn-red" id="kd-btn" onclick="act({action:'kyorugi_knockdown'})">🥊 10-COUNT</button>
+        </div>
+
+        <div class="judge-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:1px;">⚡ FAST SCORING MODE:</span>
+            <select id="quick-cons" class="btn" style="padding:3px 7px;font-size:11px;color:#FACC15;" onchange="act({action:'kyorugi_settings',settings:{consensusCount:Number(this.value)}})">
+              <option value="1">1 Vote (Instant 0-Lag)</option>
+              <option value="2">2 Votes (Consensus)</option>
+              <option value="3">3 Votes (Consensus)</option>
+            </select>
+          </div>
+          <div class="judge-leds" id="kc-judges"></div>
+        </div>
+
+        <div class="c-row2">
+          <button class="btn" onclick="act({action:'kyorugi_reset_round'})">↺ RESET ROUND</button>
+          <button class="btn btn-red" onclick="if(confirm('Reset full match?')) act({action:'kyorugi_reset_match', nextMatch:false})">↺ RESET MATCH</button>
+        </div>
+        <div class="kb-strip">KEYS: [SPACE] Start/Pause • [B] Buzzer • [F] Flip • [U] Undo • [E] OK/End</div>
+      </div>
+
+      <div id="k-right-panel" class="side-panel red"></div>
+    </div>
+
+    <div class="lower-grid" style="margin-top:12px;">
+      <div class="box">
+        <div class="box-title">
+          <span>LIVE SCORING &amp; EVENT LOG</span>
+          <span id="k-rule-summary" style="color:#94A3B8;font-size:11px;"></span>
+        </div>
+        <div class="hit-log" id="k-hit-log"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">
+          <span>ROUND SCORECARD &amp; SUPERIORITY (SUP)</span>
+          <div class="tb-group">
+            <button class="btn btn-blue" onclick="act({action:'kyorugi_round_winner', side:'blue', method:'SUP'})">BLUE ROUND (SUP)</button>
+            <button class="btn btn-red" onclick="act({action:'kyorugi_round_winner', side:'red', method:'SUP'})">RED ROUND (SUP)</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Round</th><th>Blue</th><th>Red</th><th>Winner</th><th>Method</th></tr></thead>
+          <tbody id="k-rounds-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECOGNIZED POOMSAE (2 ROUNDS + REVERSE COUNTDOWN + OK END) ==================== -->
+  <div id="sec-recognized" style="display:none;">
+    <div class="toolbar" style="margin-bottom:12px;">
+      <div class="tb-group">
+        <strong style="color:#38BDF8;">RECOGNIZED POOMSAE</strong>
+        <select id="rec-rtot" class="btn" style="color:#FACC15;" onchange="act({action:'poomsae_settings', mode:'recognized', settings:{roundsTotal:Number(this.value)}})" title="Number of Forms / Rounds">
+          <option value="1">1 Form / Round</option>
+          <option value="2" selected>2 Forms / Rounds</option>
+          <option value="3">3 Forms / Rounds</option>
+        </select>
+        <button class="r-pill active" id="rec-r1-pill" onclick="act({action:'poomsae_switch_round', round:1})">ROUND 1</button>
+        <button class="r-pill" id="rec-r2-pill" onclick="act({action:'poomsae_switch_round', round:2})">ROUND 2</button>
+        <button class="r-pill" id="rec-r3-pill" style="display:none;" onclick="act({action:'poomsae_switch_round', round:3})">ROUND 3</button>
+        <select id="rec-jc" class="btn" onchange="act({action:'poomsae_settings', mode:'recognized', settings:{judgeCount:Number(this.value)}})">
+          <option value="3">3 Judges</option><option value="5">5 Judges</option><option value="7">7 Judges</option>
+        </select>
+        <select id="rec-fmt" class="btn" onchange="act({action:'poomsae_settings', mode:'recognized', settings:{matchFormat:this.value}})">
+          <option value="single">Individual Ranking</option>
+          <option value="h2h">Head-to-Head (Chung vs Hong)</option>
+        </select>
+      </div>
+      <div class="tb-group">
+        <button class="btn btn-blue" onclick="openRecSetupModal()">📝 SETUP &amp; QUEUE (<span id="rec-q-cnt">0</span>)</button>
+        <button class="btn btn-okend btn-lg" id="rec-okend-btn" onclick="act({action:'poomsae_ok_end', mode:'recognized'})">✓ OK / END ROUND 1</button>
+        <button class="btn btn-green" id="rec-rev-btn" onclick="act({action:'poomsae_reveal', mode:'recognized'})">📺 REVEAL TV</button>
+        <button class="btn btn-amber" onclick="act({action:'poomsae_declare_winner', mode:'recognized'})">🏆 WINNER</button>
+        <button class="btn" onclick="act({action:'poomsae_hide_winner', mode:'recognized'})">HIDE TV</button>
+        <button class="btn" onclick="if(confirm('Reset current round scores & timer?')) act({action:'poomsae_reset_round', mode:'recognized'})">↺ RESET ROUND</button>
+        <button class="btn btn-red" onclick="if(confirm('Reset ENTIRE Recognized Poomsae match (all rounds, H2H, winner & RANKING LEADERBOARD)?')) act({action:'poomsae_reset_match', mode:'recognized'})">↺ RESET MATCH</button>
+        <button class="btn" id="rec-prev-btn" onclick="act({action:'poomsae_prev_athlete', mode:'recognized'})" disabled>⏮ PREV ATHLETE (<span id="rec-prev-cnt">0</span>)</button>
+        <button class="btn btn-cyan" onclick="act({action:'poomsae_reset_current', mode:'recognized', nextAthlete:true})">⏭ NEXT ATHLETE</button>
+      </div>
+    </div>
+
+    <div class="p-layout">
+      <div class="box">
+        <!-- BIG REVERSE COUNTDOWN CLOCK STRIP -->
+        <div class="p-clock-strip">
+          <div>
+            <div style="font-size:11px;font-weight:900;color:#38BDF8;letter-spacing:1.5px;" id="rec-phase-lbl">ROUND 1 OF 2 • REVERSE COUNTDOWN</div>
+            <div class="p-clock-num" id="rec-timer-disp">01:30</div>
+          </div>
+          <div class="tb-group">
+            <button class="btn btn-green btn-lg" onclick="act({action:'poomsae_timer', mode:'recognized', cmd:'start'})">▶ START</button>
+            <button class="btn btn-amber btn-lg" onclick="act({action:'poomsae_timer', mode:'recognized', cmd:'stop'})">⏸ PAUSE</button>
+            <button class="btn" onclick="act({action:'poomsae_timer', mode:'recognized', cmd:'reset'})">↺ RESET</button>
+            <button class="btn" onclick="act({action:'poomsae_adjust_time', mode:'recognized', delta:-5})">-5s</button>
+            <button class="btn" onclick="act({action:'poomsae_adjust_time', mode:'recognized', delta:5})">+5s</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>Athlete Name</label><input id="rec-name" onchange="saveRecSetup()" /></div>
+          <div class="field"><label>Club / Team</label><input id="rec-club" onchange="saveRecSetup()" /></div>
+          <div class="field"><label>Age Category (incl. Pee-Wee)</label><select id="rec-age" onchange="onRecAgeChange()"></select></div>
+          <div class="field"><label>Weight / Division Title</label><input id="rec-cat" placeholder="e.g. Under -25kg / Individual" onchange="saveRecSetup()" /></div>
+          <div class="field"><label>Round 1 Form (Punches / Basic / Taegeuk)</label><select id="rec-p1" onchange="onFormSelectChange(this, 'rec-p1-custom', saveRecSetup)"></select><input id="rec-p1-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" onchange="saveRecSetup()" /></div>
+          <div class="field" id="rec-p2-wrap"><label>Round 2 Form</label><select id="rec-p2" onchange="onFormSelectChange(this, 'rec-p2-custom', saveRecSetup)"></select><input id="rec-p2-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" onchange="saveRecSetup()" /></div>
+          <div class="field" id="rec-p3-wrap" style="display:none;"><label>Round 3 Form</label><select id="rec-p3" onchange="onFormSelectChange(this, 'rec-p3-custom', saveRecSetup)"></select><input id="rec-p3-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" onchange="saveRecSetup()" /></div>
+          <div class="field">
+            <label>WT Deductions</label>
+            <div class="tb-group">
+              <button class="btn btn-red" onclick="act({action:'poomsae_deduction', mode:'recognized', delta:0.3})">-0.3 PENALTY</button>
+              <button class="btn" onclick="act({action:'poomsae_deduction', mode:'recognized', delta:-0.3})">+0.3 UNDO</button>
+              <span id="rec-ded-lbl" style="font-size:13px;font-weight:900;color:#F87171;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="rec-h2h-box" style="display:none; background:#081224; border:1px solid #2A4365; border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div class="tb-group" style="justify-content:space-between;">
+            <div class="tb-group">
+              <button class="btn btn-blue" id="h2h-b-btn" onclick="act({action:'poomsae_setup', mode:'recognized', current:{side:'blue'}})">CHUNG (BLUE)</button>
+              <button class="btn btn-red" id="h2h-r-btn" onclick="act({action:'poomsae_setup', mode:'recognized', current:{side:'red'}})">HONG (RED)</button>
+              <button class="btn btn-amber" onclick="act({action:'poomsae_h2h_winner'})">🏆 DECLARE H2H WINNER</button>
+              <button class="btn" onclick="act({action:'poomsae_h2h_reset'})">↺ RESET H2H</button>
+            </div>
+            <div id="rec-h2h-summary" style="font-size:13px;font-weight:900;color:#FACC15;"></div>
+          </div>
+        </div>
+
+        <div class="p-big-scores" id="rec-scores-grid" style="grid-template-columns: 1fr 1fr 1.25fr;">
+          <div class="pbs-card"><div class="pbs-lbl" id="rec-acc-lbl">R1 ACCURACY</div><div class="pbs-val" id="rec-f-acc">4.00</div></div>
+          <div class="pbs-card"><div class="pbs-lbl" id="rec-pres-lbl">R1 PRESENTATION</div><div class="pbs-val" id="rec-f-pres">4.50</div></div>
+          <div class="pbs-card tot" id="rec-round-card"><div class="pbs-lbl" id="rec-r-lbl">ROUND 1 SCORE</div><div class="pbs-val" id="rec-f-tot">8.500</div></div>
+          <div class="pbs-card tot" id="rec-avg-card" style="display:none;"><div class="pbs-lbl">2-ROUND AVERAGE (WT)</div><div class="pbs-val" id="rec-avg-tot">--</div></div>
+        </div>
+
+        <div class="box-title">
+          <span>REFEREE SCORES (LIVE WEBSOCKET • EDITABLE)</span>
+          <span id="rec-r12-summary" style="color:#FACC15;font-size:12px;"></span>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Judge</th><th>Status</th><th>Accuracy</th><th>Speed</th><th>Rhythm</th><th>Energy</th><th>Pres</th></tr></thead>
+          <tbody id="rec-judges-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <div class="box-title">
+          <span>RANKINGS LEADERBOARD (1/2/3-ROUND AVG)</span>
+          <div class="tb-group">
+            <button class="btn btn-blue" onclick="openRecSetupModal(false)">+ QUEUE</button>
+            <button class="btn btn-purple" onclick="openRecSetupModal(true)">📄 CSV BULK</button>
+            <button class="btn btn-cyan" onclick="exportPoomsaeCSV('recognized')">⬇ CSV</button>
+            <button class="btn btn-red" onclick="if(confirm('Clear Recognized rankings?')) act({action:'poomsae_clear_ranks', mode:'recognized'})">CLEAR</button>
+          </div>
+        </div>
+        <div class="next-q-bar" id="rec-next-q-bar">
+          <div><strong style="color:#38BDF8;">UP NEXT:</strong> <span id="rec-next-q-text"></span></div>
+          <div class="tb-group">
+            <button class="btn" id="rec-nextbar-prev" onclick="act({action:'poomsae_prev_athlete', mode:'recognized'})" disabled>⏮ PREV</button>
+            <button class="btn btn-green" onclick="act({action:'poomsae_queue_load', mode:'recognized', index:0})">▶ LOAD NEXT</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Athlete</th><th>R1</th><th>R2</th><th>R3</th><th>Pres</th><th>Avg</th><th></th></tr></thead>
+          <tbody id="rec-rank-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FREESTYLE POOMSAE SECTION ==================== -->
+  <div id="sec-freestyle" style="display:none;">
+    <div class="toolbar" style="margin-bottom:12px;">
+      <div class="tb-group">
+        <strong style="color:#38BDF8;">FREESTYLE POOMSAE</strong>
+        <select id="fs-jc" class="btn" onchange="act({action:'poomsae_settings', mode:'freestyle', settings:{judgeCount:Number(this.value)}})">
+          <option value="3">3 Judges</option><option value="5">5 Judges</option><option value="7">7 Judges</option>
+        </select>
+        <select id="fs-tdir" class="btn" onchange="act({action:'poomsae_settings', mode:'freestyle', settings:{timerDirection:this.value}})">
+          <option value="up">Timer: Count Up (0→100s)</option>
+          <option value="reverse">Timer: Reverse (100s→0)</option>
+        </select>
+      </div>
+      <div class="tb-group">
+        <button class="btn btn-okend btn-lg" onclick="okEndFreestyle()">✓ OK / END &amp; SAVE</button>
+        <button class="btn btn-green" id="fs-rev-btn" onclick="act({action:'poomsae_reveal', mode:'freestyle'})">📺 REVEAL TV</button>
+        <button class="btn btn-amber" onclick="act({action:'poomsae_declare_winner', mode:'freestyle'})">🏆 SHOW WINNER</button>
+        <button class="btn" onclick="act({action:'poomsae_hide_winner', mode:'freestyle'})">HIDE TV</button>
+        <button class="btn btn-red" onclick="act({action:'poomsae_reset_current', mode:'freestyle'})">↺ NEXT ATHLETE</button>
+      </div>
+    </div>
+
+    <div class="p-layout">
+      <div class="box">
+        <div class="p-clock-strip">
+          <div>
+            <div style="font-size:11px;font-weight:900;color:#38BDF8;letter-spacing:1.5px;">FREESTYLE PERFORMANCE CLOCK (90s–100s ZONE)</div>
+            <div class="p-clock-num" id="fs-timer-disp">00:00</div>
+          </div>
+          <div class="tb-group">
+            <button class="btn btn-green btn-lg" onclick="playMusicAndTimer()">▶ PLAY MUSIC + START</button>
+            <button class="btn btn-amber btn-lg" onclick="pauseMusicAndTimer()">⏸ PAUSE</button>
+            <button class="btn" onclick="stopMusicAndTimer()">⏹ STOP</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>Athlete Name</label><input id="fs-name" onchange="saveFsSetup()" /></div>
+          <div class="field"><label>Club / Team</label><input id="fs-club" onchange="saveFsSetup()" /></div>
+          <div class="field"><label>Age Category (incl. Pee-Wee)</label><select id="fs-age" onchange="onFsAgeChange()"></select></div>
+          <div class="field"><label>Weight / Division</label><input id="fs-cat" onchange="saveFsSetup()" /></div>
+          <div class="field"><label>Upload Own Music (MP3/WAV/M4A — Saved Offline)</label><input type="file" id="music-upload-input" accept="audio/*" onchange="uploadMusicFile(this)" /></div>
+        </div>
+
+        <div class="music-box">
+          <div class="tb-group" style="justify-content:space-between; margin-bottom:8px;">
+            <div class="tb-group">
+              <select id="music-select" class="btn" style="min-width:240px;" onchange="selectMusicTrack(this.value)">
+                <option value="">-- Built-in Offline Demo Beat --</option>
+              </select>
+              <button class="btn btn-red" onclick="deleteSelectedMusic()" title="Delete Track">🗑</button>
+            </div>
+            <div class="tb-group">
+              <span style="font-size:11px;color:#94A3B8;font-weight:800;">VOL</span>
+              <input type="range" id="music-vol" min="0" max="1" step="0.05" value="0.9" oninput="setMusicVol(this.value)" style="width:90px;" />
+            </div>
+          </div>
+          <audio id="fs-audio" controls crossorigin="anonymous" style="width:100%; height:36px;"></audio>
+          <canvas id="music-viz" width="700" height="60"></canvas>
+        </div>
+
+        <div class="tb-group" style="margin-bottom:12px;">
+          <button class="btn btn-red" onclick="act({action:'poomsae_deduction', mode:'freestyle', delta:0.3, reason:'Out of Bounds'})">-0.3 BOUNDS</button>
+          <button class="btn btn-red" onclick="act({action:'poomsae_deduction', mode:'freestyle', delta:0.3, reason:'Time Violation'})">-0.3 TIME</button>
+          <button class="btn btn-red" onclick="act({action:'poomsae_deduction', mode:'freestyle', delta:0.3, reason:'Restart'})">-0.3 RESTART</button>
+          <button class="btn btn-red" onclick="act({action:'poomsae_deduction', mode:'freestyle', delta:0.3, reason:'Fall'})">-0.3 FALL</button>
+          <button class="btn" onclick="act({action:'poomsae_deduction', mode:'freestyle', delta:-0.3})">+0.3 UNDO</button>
+          <span id="fs-ded-lbl" style="font-size:13px;font-weight:900;color:#F87171;"></span>
+        </div>
+
+        <div class="p-big-scores" style="grid-template-columns: repeat(3,1fr);">
+          <div class="pbs-card"><div class="pbs-lbl">TECHNICAL (6.00)</div><div class="pbs-val" id="fs-f-tech">0.00</div></div>
+          <div class="pbs-card"><div class="pbs-lbl">PRESENTATION (4.00)</div><div class="pbs-val" id="fs-f-pres">0.00</div></div>
+          <div class="pbs-card tot"><div class="pbs-lbl">FINAL TOTAL</div><div class="pbs-val" id="fs-f-tot">0.000</div></div>
+        </div>
+
+        <div class="box-title"><span>FREESTYLE REFEREE SCORES (LIVE FROM APK)</span></div>
+        <table class="tbl">
+          <thead><tr><th>Judge</th><th>Status</th><th>Technical (6.0)</th><th>Presentation (4.0)</th><th>Total</th></tr></thead>
+          <tbody id="fs-judges-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <div class="box-title">
+          <span>FREESTYLE RANKINGS LEADERBOARD</span>
+          <div class="tb-group">
+            <button class="btn btn-cyan" onclick="exportPoomsaeCSV('freestyle')">⬇ CSV</button>
+            <button class="btn btn-red" onclick="if(confirm('Clear Freestyle rankings?')) act({action:'poomsae_clear_ranks', mode:'freestyle'})">CLEAR</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Athlete</th><th>Tech</th><th>Pres</th><th>Ded</th><th>Total</th><th></th></tr></thead>
+          <tbody id="fs-rank-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: OK / END CONFIRMATION ==================== -->
+<div id="modal-okend" class="modal-bg">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-hdr">
+      <div class="modal-title">✓ OK / END — FINALIZE ROUND OR MATCH</div>
+      <button class="btn" onclick="closeModal('modal-okend')">✕</button>
+    </div>
+    <p style="font-size:13px;color:#CBD5E1;margin-bottom:14px;">Choose how you want to confirm and end the current Kyorugi action:</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-blue btn-lg" onclick="act({action:'kyorugi_ok_end',endType:'round'});closeModal('modal-okend')">
+        ✓ OK — END CURRENT ROUND NOW (Awards Round &amp; Starts Rest)
+      </button>
+      <button class="btn btn-okend btn-lg" onclick="act({action:'kyorugi_ok_end',endType:'match'});closeModal('modal-okend')">
+        ✓ OK — END MATCH &amp; AUTO-DECLARE WINNER ON TV
+      </button>
+      <button class="btn btn-amber btn-lg" onclick="closeModal('modal-okend');openWinnerModal()">
+        🏆 OK — END MATCH WITH CUSTOM WT CODE (KO / RSC / WDR / DSQ...)
+      </button>
+      <button class="btn btn-green btn-lg" onclick="act({action:'kyorugi_ok_end',endType:'next'});closeModal('modal-okend')">
+        ⏭ OK END &amp; LOAD NEXT MATCH IN QUEUE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: DECLARE WINNER ==================== -->
+<div id="modal-winner" class="modal-bg">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">🏆 DECLARE OFFICIAL MATCH WINNER (ALL 11 WT CODES)</div>
+      <button class="btn" onclick="closeModal('modal-winner')">✕</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <button class="btn btn-blue btn-lg" id="win-pick-blue" onclick="pickWinSide('blue')">CHUNG (BLUE)</button>
+      <button class="btn btn-red btn-lg" id="win-pick-red" onclick="pickWinSide('red')">HONG (RED)</button>
+    </div>
+    <div class="win-method-grid" id="win-method-grid"></div>
+    <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn" onclick="closeModal('modal-winner')">CANCEL</button>
+      <button class="btn btn-okend btn-lg" onclick="confirmDeclareWinner()">✓ OK — DECLARE WINNER NOW</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: MATCH SETUP & QUEUE ==================== -->
+<div id="modal-setup" class="modal-bg">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">📝 MATCH SETUP &amp; BOUT QUEUE</div>
+      <button class="btn" onclick="closeModal('modal-setup')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Tournament Title</label><input id="set-tour" /></div>
+      <div class="field"><label>Court / Mat Number</label>
+        <select id="set-mat-sel" onchange="onCourtSelectChange(this, 'set-mat')"></select>
+        <input id="set-mat" placeholder="Custom court name (e.g. ARENA A)" style="display:none;margin-top:4px;" />
+      </div>
+      <div class="field"><label>Match Number</label><input id="set-mnum" type="number" /></div>
+      <div class="field"><label>Stage</label><input id="set-stage" /></div>
+      <div class="field"><label>Age Category (incl. Pee-Wee)</label><select id="set-age" onchange="syncSetupCatPreview()"></select></div>
+      <div class="field"><label>Weight Category (e.g. -24kg, -68kg)</label><input id="set-wt" placeholder="Male -68kg" onchange="syncSetupCatPreview()" /></div>
+      <div class="field" style="grid-column: span 2;"><label>Display Category Title (Editable)</label><input id="set-cat" /></div>
+      <div class="field"><label>CHUNG (Blue) Name</label><input id="set-bname" /></div>
+      <div class="field"><label>HONG (Red) Name</label><input id="set-rname" /></div>
+      <div class="field"><label>CHUNG Club</label><input id="set-bclub" /></div>
+      <div class="field"><label>HONG Club</label><input id="set-rclub" /></div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-cyan" onclick="addToQueue()">+ ADD TO QUEUE</button>
+      <button class="btn btn-green btn-lg" onclick="saveMatchSetup()">SAVE CURRENT MATCH</button>
+    </div>
+    <div class="csv-box" id="k-csv-box">
+      <div class="box-title" style="margin-bottom:6px;">
+        <span>📄 CSV BULK IMPORT BOUTS TO QUEUE</span>
+        <div class="tb-group">
+          <button class="btn" onclick="downloadKyorugiQueueSample()">⬇ SAMPLE CSV</button>
+          <label class="btn btn-cyan" style="cursor:pointer;">
+            📂 UPLOAD CSV / TXT
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none;" onchange="loadKyorugiCsvFile(this)" />
+          </label>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#94A3B8;">Format: <code>BlueName,BlueClub,RedName,RedClub,AgeCategory,WeightCategory,Stage,MatchNumber</code> (or simple <code>BlueName,RedName</code> per line)</div>
+      <textarea id="k-csv-text" placeholder="Arjun K,SUV Academy,Vikram S,TKD Club,Senior (18+),Male -68kg,QF,102&#10;Karthik R,Lotus TKD,Manoj P,Dragon Dojang,Junior (15-17),Male -59kg,SF,103" oninput="previewKyorugiCsv()"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <span id="k-csv-preview" style="font-size:11px;color:#FACC15;font-weight:800;">0 bouts ready to import</span>
+        <button class="btn btn-green" onclick="importKyorugiCsv()">+ IMPORT ALL BOUTS TO QUEUE</button>
+      </div>
+    </div>
+    <div style="margin-top:16px; border-top:1px solid #1E3150; padding-top:12px;">
+      <div class="box-title"><span>UPCOMING MATCH QUEUE</span></div>
+      <table class="tbl">
+        <thead><tr><th>Match #</th><th>Category</th><th>Blue vs Red</th><th>Actions</th></tr></thead>
+        <tbody id="queue-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: RECOGNIZED POOMSAE SETUP & QUEUE ==================== -->
+<div id="modal-rec-setup" class="modal-bg">
+  <div class="modal" style="width:min(860px, 96vw);">
+    <div class="modal-hdr">
+      <div class="modal-title">📝 RECOGNIZED POOMSAE — SETUP &amp; ATHLETE QUEUE</div>
+      <button class="btn" onclick="closeModal('modal-rec-setup')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Tournament Title</label><input id="rset-tour" /></div>
+      <div class="field"><label>Court / Mat Number</label>
+        <select id="rset-mat-sel" onchange="onCourtSelectChange(this, 'rset-mat')"></select>
+        <input id="rset-mat" placeholder="Custom court name" style="display:none;margin-top:4px;" />
+      </div>
+      <div class="field"><label>Athlete Name</label><input id="rset-name" placeholder="Competitor Full Name" /></div>
+      <div class="field"><label>Club / Team</label><input id="rset-club" placeholder="Academy / Dojang" /></div>
+      <div class="field"><label>Age Category (incl. Pee-Wee)</label><select id="rset-age" onchange="onRecModalAgeChange()"></select></div>
+      <div class="field"><label>Weight / Division Title</label><input id="rset-wt" placeholder="e.g. Individual / -25kg / Pair" /></div>
+      <div class="field"><label>Number of Forms / Rounds</label>
+        <select id="rset-rtot" onchange="toggleRecModalForms()">
+          <option value="1">1 Form / Round</option>
+          <option value="2">2 Forms / Rounds (WT Standard)</option>
+          <option value="3">3 Forms / Rounds</option>
+        </select>
+      </div>
+      <div class="field"><label>Side (for Head-to-Head)</label>
+        <select id="rset-side">
+          <option value="blue">CHUNG (Blue)</option>
+          <option value="red">HONG (Red)</option>
+        </select>
+      </div>
+      <div class="field"><label>Round 1 Form</label>
+        <select id="rset-p1" onchange="onFormSelectChange(this, 'rset-p1-custom', ()=>{})"></select>
+        <input id="rset-p1-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" />
+      </div>
+      <div class="field" id="rset-p2-wrap"><label>Round 2 Form</label>
+        <select id="rset-p2" onchange="onFormSelectChange(this, 'rset-p2-custom', ()=>{})"></select>
+        <input id="rset-p2-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" />
+      </div>
+      <div class="field" id="rset-p3-wrap" style="display:none;"><label>Round 3 Form</label>
+        <select id="rset-p3" onchange="onFormSelectChange(this, 'rset-p3-custom', ()=>{})"></select>
+        <input id="rset-p3-custom" placeholder="Custom form name" style="display:none;margin-top:4px;" />
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="btn btn-cyan btn-lg" onclick="addRecToQueue()">+ ADD ATHLETE TO QUEUE</button>
+      <button class="btn btn-green btn-lg" onclick="saveRecModalSetup()">✓ SAVE AS CURRENT ATHLETE</button>
+    </div>
+    <div class="csv-box" id="rec-csv-box">
+      <div class="box-title" style="margin-bottom:6px;">
+        <span>📄 CSV BULK ENTRY — IMPORT PLAYER NAMES TO QUEUE</span>
+        <div class="tb-group">
+          <button class="btn" onclick="downloadRecQueueSample()">⬇ SAMPLE CSV</button>
+          <label class="btn btn-cyan" style="cursor:pointer;">
+            📂 UPLOAD CSV / TXT
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none;" onchange="loadRecCsvFile(this)" />
+          </label>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#94A3B8;line-height:1.4;">
+        Accepts <strong>1 player name per line</strong> (uses the Age Category &amp; Forms selected above) OR full CSV columns:<br/>
+        <code>Name,Club,AgeCategory,WeightCategory,Form1,Form2,Form3,Side</code>
+      </div>
+      <textarea id="rec-csv-text" placeholder="Ananya R,SUV Academy,Pee-Wee (Under 8),Under 22kg,Punches,Basic 1,Basic 2,blue&#10;Rohan S,Star TKD,Cadet (12-14),Individual,Taegeuk 4 Jang,Taegeuk 6 Jang,Koryo,red&#10;Divya K" oninput="previewRecCsv()"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <span id="rec-csv-preview" style="font-size:11px;color:#FACC15;font-weight:800;">0 players ready to import</span>
+        <button class="btn btn-green" onclick="importRecCsv()">+ IMPORT ALL PLAYERS TO QUEUE</button>
+      </div>
+    </div>
+    <div style="margin-top:16px; border-top:1px solid #1E3150; padding-top:12px;">
+      <div class="box-title">
+        <span>UPCOMING ATHLETE QUEUE (<span id="rset-q-cnt">0</span>)</span>
+        <button class="btn btn-red" onclick="if(confirm('Clear the entire Recognized Poomsae queue?')) act({action:'poomsae_queue_clear', mode:'recognized'}).then(()=>setTimeout(renderRecQueue, 180))">CLEAR QUEUE</button>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Athlete &amp; Club</th><th>Division</th><th>Forms</th><th>Actions</th></tr></thead>
+        <tbody id="rec-queue-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: IVR APPEAL ==================== -->
+<div id="modal-ivr" class="modal-bg">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-hdr">
+      <div class="modal-title">🎥 INSTANT VIDEO REPLAY (IVR) APPEAL</div>
+      <button class="btn" onclick="closeModal('modal-ivr')">✕</button>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Appeal Reason</label>
+      <select id="ivr-reason">
+        <option>Head Kick (3 / 6 Points) Verification</option>
+        <option>Spinning / Turning Technical Bonus (4 / 6 PT)</option>
+        <option>Gam-jeom Penalty Review</option>
+        <option>Out-of-Bounds / Falling Verification</option>
+        <option>Scoring Error / Clock Adjustment</option>
+      </select>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+      <button class="btn btn-blue btn-lg" id="ivr-req-blue" onclick="requestIvr('blue')">BLUE IVR REQUEST</button>
+      <button class="btn btn-red btn-lg" id="ivr-req-red" onclick="requestIvr('red')">RED IVR REQUEST</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; border-top:1px solid #1E3150; padding-top:10px; font-size:12px;">
+      <div class="tb-group">
+        <span style="color:#94A3B8;font-weight:800;">Blue Cards:</span>
+        <button class="btn" onclick="act({action:'kyorugi_ivr_adjust',side:'blue',delta:-1})">-</button>
+        <button class="btn" onclick="act({action:'kyorugi_ivr_adjust',side:'blue',delta:1})">+</button>
+      </div>
+      <div class="tb-group">
+        <span style="color:#94A3B8;font-weight:800;">Red Cards:</span>
+        <button class="btn" onclick="act({action:'kyorugi_ivr_adjust',side:'red',delta:-1})">-</button>
+        <button class="btn" onclick="act({action:'kyorugi_ivr_adjust',side:'red',delta:1})">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: MATCH HISTORY ==================== -->
+<div id="modal-history" class="modal-bg">
+  <div class="modal" style="width:min(980px, 96vw);">
+    <div class="modal-hdr">
+      <div class="modal-title">📜 KYORUGI MATCH HISTORY</div>
+      <div class="tb-group">
+        <button class="btn btn-cyan" onclick="exportKyorugiCSV()">⬇ EXPORT CSV</button>
+        <button class="btn" onclick="closeModal('modal-history')">✕</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Time</th><th>Match #</th><th>Category</th><th>Blue vs Red</th><th>Winner</th><th>Method</th><th>Actions</th></tr></thead>
+      <tbody id="hist-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== MODAL: QR CODE & AUTO-ASSIGNED JUDGES ==================== -->
+<div id="modal-lan" class="modal-bg">
+  <div class="modal" style="width:min(760px, 96vw);">
+    <div class="modal-hdr">
+      <div class="modal-title">▦ QR CODE CONNECT &amp; AUTO-ASSIGNED JUDGES</div>
+      <button class="btn" onclick="closeModal('modal-lan')">✕</button>
+    </div>
+    <div class="qr-modal-grid">
+      <div class="qr-box-white">
+        <div style="font-size:13px;font-weight:900;color:#0B1933;letter-spacing:0.8px;">SCAN WITH PHONE CAMERA</div>
+        <img id="qr-modal-img" src="/api/qr.png" alt="Offline Referee QR Code" />
+        <div id="lan-modal-ip" style="font-size:18px;font-weight:900;color:#1D4ED8;font-family:Consolas,monospace;margin-top:4px;">192.168.x.x:8080</div>
+        <div id="lan-modal-url" style="font-size:11px;font-weight:700;color:#334155;word-break:break-all;margin-top:2px;">http://192.168.x.x:8080/referee?auto=1</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+          <button class="btn btn-cyan" onclick="copyLanUrl()">📋 COPY REFEREE URL</button>
+          <button class="btn btn-amber" id="btn-qr-tv" onclick="act({action:'toggle_qr_tv'})">📺 SHOW QR ON TV</button>
+        </div>
+      </div>
+      <div>
+        <div style="background:#081224;border:1px solid #233B63;border-radius:12px;padding:12px;margin-bottom:10px;font-size:12px;color:#CBD5E1;line-height:1.45;">
+          <strong style="color:#38BDF8;">Detected PC Network IPs (Click to switch QR Code):</strong>
+          <div class="ip-chip-row" id="lan-ip-chips"></div>
+          <strong style="color:#FACC15;">If mobile says "Cannot reach PC server":</strong><br/>
+          <div id="lan-last-hit" style="color:#94A3B8;font-family:Consolas,monospace;margin-bottom:6px;">Last Phone Hit: waiting...</div>
+          • Run <code>ALLOW_FIREWALL_PORTS.bat</code> as Admin (clears Windows BLOCK rules + allows TCP <code>8080</code> &amp; UDP <code>8089</code>).<br/>
+          • Make sure PC &amp; phones are on the <strong>exact same Wi-Fi/Hotspot</strong> (disable AP/Client Isolation on router).<br/>
+          • On Android with offline Wi-Fi, turn OFF Mobile Data if connection still times out.
+        </div>
+        <div class="box-title" style="margin-bottom:6px;">
+          <span>AUTO-ASSIGNED JUDGE SLOTS</span>
+          <button class="btn btn-red" onclick="if(confirm('Clear all assigned judge seats? Connected phones will re-assign in order.')) act({action:'reset_judge_slots'})">↺ RESET SLOTS</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Seat</th><th>Device</th><th>Status</th></tr></thead>
+          <tbody id="qr-judges-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: BREAK / MATCH IN 5 MIN COUNTDOWN ==================== -->
+<div id="modal-schedule" class="modal-bg">
+  <div class="modal" style="width:min(780px, 96vw);">
+    <div class="modal-hdr">
+      <div class="modal-title">⏱ MATCH COUNTDOWN &amp; BREAK TIMER (TV DISPLAY)</div>
+      <button class="btn" onclick="closeModal('modal-schedule')">✕</button>
+    </div>
+    <div style="font-size:11px;font-weight:900;color:#94A3B8;letter-spacing:1px;margin-bottom:8px;">QUICK 1-CLICK PRESETS (LAUNCHES FULL-SCREEN ON TV):</div>
+    <div class="preset-grid" id="sched-preset-grid"></div>
+    <div style="border-top:1px solid #1E3150;padding-top:14px;">
+      <div style="font-size:11px;font-weight:900;color:#38BDF8;letter-spacing:1px;margin-bottom:8px;">CUSTOM BREAK / COUNTDOWN:</div>
+      <div class="form-grid">
+        <div class="field"><label>Screen Title</label><input id="sch-title" value="MATCH IN 5 MINUTES" /></div>
+        <div class="field"><label>Subtitle / Note</label><input id="sch-sub" value="Please report to the court" /></div>
+        <div class="field"><label>Minutes</label><input id="sch-min" type="number" min="0" max="240" value="5" /></div>
+        <div class="field"><label>Seconds</label><input id="sch-sec" type="number" min="0" max="59" value="0" /></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:#E2E8F0;cursor:pointer;">
+        <input type="checkbox" id="sch-showqr" checked /> Show Referee QR Code alongside Break Countdown on TV
+      </label>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div class="tb-group">
+          <button class="btn" onclick="act({action:'schedule_adjust',delta:-60})">-1 MIN</button>
+          <button class="btn" onclick="act({action:'schedule_adjust',delta:60})">+1 MIN</button>
+          <button class="btn btn-amber" onclick="act({action:'schedule_pause'})">⏸ PAUSE/RESUME</button>
+          <button class="btn btn-red" onclick="act({action:'schedule_stop'})">⏹ STOP &amp; HIDE</button>
+        </div>
+        <button class="btn btn-green btn-lg" onclick="startCustomSchedule()">▶ START COUNTDOWN ON TV</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MASTER EDITABLE SETTINGS MODAL (ALL 4 TABS) ==================== -->
+<div id="modal-settings" class="modal-bg">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">⚙ MASTER EDITABLE SETTINGS (ALL OPTIONS)</div>
+      <button class="btn" onclick="closeModal('modal-settings')">✕</button>
+    </div>
+    <div class="stabs">
+      <button class="stab active" id="st-btn-k" onclick="switchSettingsTab('k')">KYORUGI RULES</button>
+      <button class="stab" id="st-btn-r" onclick="switchSettingsTab('r')">RECOGNIZED (2 ROUNDS)</button>
+      <button class="stab" id="st-btn-f" onclick="switchSettingsTab('f')">FREESTYLE</button>
+      <button class="stab" id="st-btn-b" onclick="switchSettingsTab('b')">BRANDING &amp; AUDIO</button>
+    </div>
+
+    <!-- TAB 1: KYORUGI -->
+    <div id="st-pane-k" class="form-grid">
+      <div class="field"><label>Scoring System</label>
+        <select id="cfg-rule"><option value="bestof3">WT Best-of-3 Rounds</option><option value="cumulative">Cumulative Score</option></select>
+      </div>
+      <div class="field"><label>Total Rounds</label><input id="cfg-rounds" type="number" min="1" max="5" /></div>
+      <div class="field"><label>Round Duration (sec)</label><input id="cfg-rdur" type="number" min="10" max="600" /></div>
+      <div class="field"><label>Rest Duration (sec)</label><input id="cfg-rest" type="number" min="5" max="300" /></div>
+      <div class="field"><label>Pre-Match Countdown (sec)</label><input id="cfg-pre" type="number" min="0" max="15" /></div>
+      <div class="field"><label>Kye-shi Medical Timeout (sec)</label><input id="cfg-kyeshi" type="number" min="10" max="180" /></div>
+      <div class="field"><label>Point Gap Limit (PTG, 0=Off)</label><input id="cfg-ptg" type="number" min="0" max="50" /></div>
+      <div class="field"><label>Gam-jeom Limit (PUN, 0=Off)</label><input id="cfg-gj" type="number" min="0" max="20" /></div>
+      <div class="field"><label>IVR Quota per Athlete</label><input id="cfg-ivr" type="number" min="0" max="5" /></div>
+      <div class="field"><label>Golden Point Duration (sec)</label><input id="cfg-gpdur" type="number" min="15" max="180" /></div>
+      <div class="field"><label>Top Button Value (Default 1)</label><input id="cfg-pt1" type="number" min="1" max="5" /></div>
+      <div class="field"><label>Bottom-Left Tap Value (Default 2)</label><input id="cfg-pt2" type="number" min="1" max="5" /></div>
+      <div class="field"><label>Bottom-Right Tap Value (Default 3)</label><input id="cfg-pt3" type="number" min="1" max="6" /></div>
+      <div class="field"><label>Swipe-Up on 2 Value (Default 4)</label><input id="cfg-advb" type="number" min="2" max="8" /></div>
+      <div class="field"><label>Swipe-Up on 3 Value (Default 6 or 5)</label><input id="cfg-advh" type="number" min="3" max="8" /></div>
+      <div class="field"><label>Kyorugi Referees Count</label>
+        <select id="cfg-jc"><option value="1">1 Judge</option><option value="2">2 Judges</option><option value="3">3 Judges</option><option value="4">4 Judges</option></select>
+      </div>
+      <div class="field"><label>Consensus Required (1 = Instant Zero-Lag)</label>
+        <select id="cfg-cons"><option value="1">1 Vote (Instant Fast Scoring)</option><option value="2">2 Votes</option><option value="3">3 Votes</option></select>
+      </div>
+      <div class="field"><label>Consensus Window (ms)</label><input id="cfg-winms" type="number" min="300" max="3000" step="100" /></div>
+      <div class="field"><label>Auto-Declare Winner</label>
+        <select id="cfg-autowin"><option value="true">Enabled (WT Auto)</option><option value="false">Manual Only</option></select>
+      </div>
+    </div>
+
+    <!-- TAB 2: RECOGNIZED POOMSAE -->
+    <div id="st-pane-r" class="form-grid" style="display:none;">
+      <div class="field"><label>Number of Forms / Rounds</label>
+        <select id="cfg-rec-rounds">
+          <option value="1">1 Form / Round Only</option>
+          <option value="2">2 Forms / Rounds (WT Standard)</option>
+          <option value="3">3 Forms / Rounds (Finals / Custom)</option>
+        </select>
+      </div>
+      <div class="field"><label>Reverse Countdown Duration (sec)</label><input id="cfg-rec-dur" type="number" min="15" max="300" /></div>
+      <div class="field"><label>Rest Between Round 1 &amp; 2 (sec)</label><input id="cfg-rec-rest" type="number" min="0" max="180" /></div>
+      <div class="field"><label>Pre-Start Countdown (sec)</label><input id="cfg-rec-pre" type="number" min="0" max="15" /></div>
+      <div class="field"><label>Judge Count</label>
+        <select id="cfg-rec-jc"><option value="3">3 Judges</option><option value="5">5 Judges</option><option value="7">7 Judges</option></select>
+      </div>
+      <div class="field"><label>Drop Highest &amp; Lowest Score</label>
+        <select id="cfg-rec-drop"><option value="true">Yes (WT Standard for 5/7)</option><option value="false">No (Average All)</option></select>
+      </div>
+      <div class="field"><label>Max Accuracy Score</label><input id="cfg-rec-maxa" type="number" step="0.5" min="1" max="10" /></div>
+      <div class="field"><label>Max Presentation Score</label><input id="cfg-rec-maxp" type="number" step="0.5" min="1" max="10" /></div>
+      <div class="field"><label>Penalty Deduction Step</label><input id="cfg-rec-pen" type="number" step="0.1" min="0.1" max="2.0" /></div>
+      <div class="field"><label>Auto-Buzzer when Countdown Hits 00:00</label>
+        <select id="cfg-rec-buz"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+      </div>
+    </div>
+
+    <!-- TAB 3: FREESTYLE POOMSAE -->
+    <div id="st-pane-f" class="form-grid" style="display:none;">
+      <div class="field"><label>Judge Count</label>
+        <select id="cfg-fs-jc"><option value="3">3 Judges</option><option value="5">5 Judges</option><option value="7">7 Judges</option></select>
+      </div>
+      <div class="field"><label>Timer Direction</label>
+        <select id="cfg-fs-dir"><option value="up">Count Up (00:00 → Max)</option><option value="reverse">Reverse Countdown (Max → 00:00)</option></select>
+      </div>
+      <div class="field"><label>Target Min Time (sec)</label><input id="cfg-fs-min" type="number" min="30" max="180" /></div>
+      <div class="field"><label>Target Max Time (sec)</label><input id="cfg-fs-max" type="number" min="30" max="240" /></div>
+      <div class="field"><label>Pre-Start Countdown (sec)</label><input id="cfg-fs-pre" type="number" min="0" max="15" /></div>
+      <div class="field"><label>Drop Highest &amp; Lowest Score</label>
+        <select id="cfg-fs-drop"><option value="true">Yes (WT Standard for 5/7)</option><option value="false">No</option></select>
+      </div>
+      <div class="field"><label>Penalty Deduction Step</label><input id="cfg-fs-pen" type="number" step="0.1" min="0.1" max="2.0" /></div>
+    </div>
+
+    <!-- TAB 4: BRANDING & AUDIO -->
+    <div id="st-pane-b" class="form-grid" style="display:none;">
+      <div class="field"><label>App Brand Title</label><input id="cfg-appname" /></div>
+      <div class="field"><label>Tournament Name</label><input id="cfg-tourname" /></div>
+      <div class="field"><label>Court / Mat Number</label>
+        <select id="cfg-mat-sel" onchange="onCourtSelectChange(this, 'cfg-matname')"></select>
+        <input id="cfg-matname" placeholder="Custom court name" style="display:none;margin-top:4px;" />
+      </div>
+      <div class="field"><label>Arena Buzzer Style</label>
+        <select id="cfg-bstyle">
+          <option value="arena">Loud Arena Airhorn</option>
+          <option value="electronic">Electronic Scoreboard Buzzer</option>
+          <option value="gong">Traditional Martial Arts Gong</option>
+        </select>
+      </div>
+      <div class="field"><label>Master Buzzer Volume Boost</label><input id="cfg-vol" type="range" min="0.2" max="2.5" step="0.1" /></div>
+      <div class="field"><label>Mute Audio</label>
+        <select id="cfg-muted"><option value="false">Sound ON</option><option value="true">Muted</option></select>
+      </div>
+      <div class="field" style="grid-column: span 2;">
+        <label>Upload Custom Logo (Optional PNG)</label>
+        <input type="file" accept="image/png,image/jpeg" onchange="uploadCustomLogo(this)" />
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <button class="btn btn-red" onclick="testBuzzer()">🔊 TEST LOUD BUZZER</button>
+      <div class="tb-group">
+        <button class="btn" onclick="closeModal('modal-settings')">CANCEL</button>
+        <button class="btn btn-green btn-lg" onclick="saveAllSettings()">✓ SAVE ALL SETTINGS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/audio.js"></script>
+<script>
+let S = null;
+let ws = null;
+let INFO = { winMethods: {}, poomsaeList: [], lanIp: "127.0.0.1", port: 8080 };
+let selWinSide = "blue";
+let selWinMethod = "PTF";
+let lastSideLayoutKey = "";
+let lastRecJudgeCount = -1;
+let lastLogoVer = 1;
+let demoBeatTimer = null;
+
+// ZERO-LATENCY WEBSOCKET ACTION DISPATCHER WITH HTTP FALLBACK
+function act(payload) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ t: "act", p: payload }));
+    return Promise.resolve({ ok: true });
+  }
+  return fetch("/api/action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(r => r.json()).catch(() => ({}));
+}
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+  return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+}
+function jLabel(jid) {
+  return (typeof jid === "string" && jid.startsWith("J") && !isNaN(Number(jid.slice(1)))) ? `Judge ${jid.slice(1)}` : jid;
+}
+function renderLanIpChips(allIps, activeIp, port) {
+  const wrap = document.getElementById("lan-ip-chips");
+  if (!wrap) return;
+  const list = (allIps && allIps.length) ? allIps : [{ ip: activeIp, name: "Active" }];
+  wrap.innerHTML = list.map(item => `
+    <button class="ip-chip ${item.ip === activeIp ? 'active' : ''}" onclick="selectLanIp('${item.ip}')">
+      ${item.ip}:${port} (${item.name.slice(0, 18)})
+    </button>
+  `).join("");
+}
+function selectLanIp(ip) {
+  act({ action: "set_preferred_ip", ip }).then(() => {
+    setTimeout(refreshNetworkInfo, 150);
+  });
+}
+function refreshNetworkInfo() {
+  return fetch("/api/info").then(r => r.json()).then(d => {
+    INFO = d;
+    const qrUrl = d.qrUrl || `http://${d.lanIp}:${d.port}/referee?auto=1`;
+    document.getElementById("lan-badge").textContent = `⚡ LAN: ${d.lanIp}:${d.port}`;
+    document.getElementById("lan-modal-ip").textContent = `${d.lanIp}:${d.port}`;
+    document.getElementById("lan-modal-url").textContent = qrUrl;
+  renderLanIpChips(d.allIps, d.lanIp, d.port);
+    document.getElementById("qr-modal-img").src = "/api/qr.png?t=" + Date.now();
+    renderLanIpChips(d.allIps, d.lanIp, d.port);
+    const lh = document.getElementById("lan-last-hit");
+    if (lh && d.lastPhoneHit) {
+      if (d.lastPhoneHit.ip) {
+        lh.style.color = "#4ADE80";
+        lh.textContent = `Last Phone Hit: ${d.lastPhoneHit.ip} (${d.lastPhoneHit.path}) @ ${d.lastPhoneHit.ts}`;
+      } else {
+        lh.style.color = "#FACC15";
+        lh.textContent = "Last Phone Hit: None yet (test Chrome → IP:8080/api/ping)";
+      }
+    }
+  }).catch(() => {});
+}
+function openQrModal() {
+  refreshNetworkInfo();
+  openModal("modal-lan");
+}
+function setCourtControl(selId, inpId, matVal) {
+  const sel = document.getElementById(selId);
+  const inp = document.getElementById(inpId);
+  if (!sel || sel.options.length === 0) return;
+  const val = (matVal || "COURT 1").trim();
+  const opts = Array.from(sel.options).map(o => o.value);
+  if (opts.includes(val)) {
+    sel.value = val;
+    if (inp) { inp.style.display = "none"; inp.value = val; }
+  } else {
+    sel.value = "__CUSTOM__";
+    if (inp) { inp.style.display = "block"; inp.value = val; }
+  }
+}
+function getCourtControl(selId, inpId) {
+  const sel = document.getElementById(selId);
+  const inp = document.getElementById(inpId);
+  if (!sel || sel.value === "__CUSTOM__") {
+    return (inp && inp.value.trim()) ? inp.value.trim().toUpperCase() : "COURT 1";
+  }
+  return sel.value;
+}
+function onCourtSelectChange(sel, inpId) {
+  const inp = document.getElementById(inpId);
+  if (!inp) return;
+  if (sel.value === "__CUSTOM__") {
+    inp.style.display = "block";
+    inp.focus();
+  } else {
+    inp.style.display = "none";
+    inp.value = sel.value;
+  }
+}
+function onGlobalCourtChange(val) {
+  if (val === "__CUSTOM__") {
+    const custom = prompt("Enter custom Court / Mat label (e.g. COURT 13 or ARENA A):", (S && S.brand.mat) || "COURT 1");
+    if (custom && custom.trim()) {
+      act({ action: "update_brand", mat: custom.trim().toUpperCase() });
+    } else if (S) {
+      syncGlobalCourtDropdown(S.brand.mat || "COURT 1");
+    }
+  } else {
+    act({ action: "update_brand", mat: val });
+  }
+}
+function syncGlobalCourtDropdown(matVal) {
+  const sel = document.getElementById("global-court-select");
+  if (!sel || sel.options.length === 0) return;
+  const val = (matVal || "COURT 1").trim();
+  const exists = Array.from(sel.options).some(o => o.value === val);
+  if (!exists && val !== "__CUSTOM__") {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    sel.insertBefore(opt, sel.lastElementChild);
+  }
+  sel.value = val;
+}
+function copyLanUrl() {
+  const url = document.getElementById("lan-modal-url").textContent;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  alert("Referee QR URL copied:\n" + url);
+}
+function setFormSelectVal(selId, customId, value) {
+  const sel = document.getElementById(selId);
+  const cust = document.getElementById(customId);
+  if (!sel || sel.options.length === 0 || document.activeElement === sel || document.activeElement === cust) return;
+  const opts = Array.from(sel.options).map(o => o.value);
+  if (opts.includes(value)) {
+    sel.value = value;
+    cust.style.display = "none";
+  } else {
+    sel.value = "__CUSTOM__";
+    cust.style.display = "block";
+    cust.value = value || "";
+  }
+}
+function getFormSelectVal(selId, customId) {
+  const sel = document.getElementById(selId);
+  const cust = document.getElementById(customId);
+  if (sel.value === "__CUSTOM__") return cust.value || "Custom Form";
+  return sel.value;
+}
+function onFormSelectChange(sel, customId, cb) {
+  const cust = document.getElementById(customId);
+  if (sel.value === "__CUSTOM__") { cust.style.display = "block"; cust.focus(); }
+  else { cust.style.display = "none"; cb(); }
+}
+function startPresetSchedule(preset) {
+  act({ action: "schedule_start", preset, showQr: document.getElementById("sch-showqr").checked });
+  closeModal("modal-schedule");
+}
+function startCustomSchedule() {
+  const mins = Math.max(0, parseInt(document.getElementById("sch-min").value, 10) || 0);
+  const secs = Math.max(0, parseInt(document.getElementById("sch-sec").value, 10) || 0);
+  const dur = Math.max(5, mins * 60 + secs);
+  act({
+    action: "schedule_start",
+    title: document.getElementById("sch-title").value.trim() || "BREAK",
+    subtitle: document.getElementById("sch-sub").value.trim(),
+    duration: dur,
+    showQr: document.getElementById("sch-showqr").checked
+  });
+  closeModal("modal-schedule");
+}
+function setMode(m) { act({ action: "set_mode", mode: m }); }
+function openModal(id) {
+  if (id === "modal-settings" && S) populateSettingsForm();
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function testBuzzer() { window.SUVAudio.unlock(); act({ action: "update_audio", test: true }); }
+
+function switchSettingsTab(tab) {
+  ["k", "r", "f", "b"].forEach(t => {
+    document.getElementById("st-btn-" + t).classList.toggle("active", t === tab);
+    document.getElementById("st-pane-" + t).style.display = t === tab ? "grid" : "none";
+  });
+}
+
+// DIRECT CLICK-TO-EDIT CLOCK & SCORES
+function promptEditClock() {
+  if (!S) return;
+  const cur = S.kyorugi.live.phase === "rest" ? S.kyorugi.live.restLeft : S.kyorugi.live.timeLeft;
+  const val = prompt("Enter exact time in seconds or MM:SS (e.g. 01:45 or 105):", fmt(cur));
+  if (!val) return;
+  let secs = 0;
+  if (val.includes(":")) {
+    const [m, s] = val.split(":").map(Number);
+    secs = (m || 0) * 60 + (s || 0);
+  } else {
+    secs = parseInt(val, 10) || 0;
+  }
+  act({ action: "kyorugi_set_time", seconds: Math.max(0, secs) });
+}
+function promptEditScore(side) {
+  if (!S) return;
+  const cur = side === "blue" ? S.kyorugi.live.blueScore : S.kyorugi.live.redScore;
+  const v = prompt(`Directly set ${side.toUpperCase()} score:`, String(cur));
+  if (v === null) return;
+  const n = parseInt(v, 10);
+  if (!isNaN(n) && n >= 0) {
+    const payload = { action: "kyorugi_direct_edit" };
+    payload[side === "blue" ? "blueScore" : "redScore"] = n;
+    act(payload);
+  }
+}
+
+// KEYBOARD SHORTCUTS
+window.addEventListener("keydown", (e) => {
+  if (!S || S.mode !== "kyorugi") return;
+  const tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
+  if (document.querySelector(".modal-bg.open")) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    const ph = S.kyorugi.live.phase;
+    act({ action: (ph === "running" || ph === "precountdown") ? "kyorugi_pause" : "kyorugi_start" });
+  } else if (e.key.toLowerCase() === "b") testBuzzer();
+  else if (e.key.toLowerCase() === "f") act({ action: "kyorugi_flip" });
+  else if (e.key.toLowerCase() === "u") act({ action: "kyorugi_undo" });
+  else if (e.key.toLowerCase() === "e") openModal("modal-okend");
+});
+
+function buildSideSkeleton(containerId, side, pt1, pt2, pt3, advB, advH) {
+  const isB = side === "blue";
+  const el = document.getElementById(containerId);
+  el.className = "side-panel " + side;
+  el.innerHTML = `
+    <div class="sp-hdr">
+      <div>
+        <div class="sp-tag">${isB ? "CHUNG • BLUE" : "HONG • RED"}</div>
+        <div class="sp-name" id="sp-${side}-name">ATHLETE</div>
+        <div class="sp-club" id="sp-${side}-club">CLUB</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;font-weight:900;opacity:0.8;">ROUNDS WON</div>
+        <div class="sp-dots" id="sp-${side}-dots"></div>
+        <div style="font-size:11px;font-weight:900;margin-top:5px;">IVR: <span id="sp-${side}-ivr" style="color:#38BDF8;">1</span></div>
+      </div>
+    </div>
+
+    <div class="sp-score-card">
+      <div class="sp-score" id="sp-${side}-score" onclick="promptEditScore('${side}')" title="Click to edit score directly">0</div>
+      <div class="gj-mini-wrap">
+        <div style="font-size:10px;font-weight:900;color:#CBD5E1;letter-spacing:1px;">GAM-JEOM</div>
+        <div class="gj-mini-pips" id="sp-${side}-gjpips"></div>
+        <div class="gj-mini-num" id="sp-${side}-gj">0</div>
+      </div>
+    </div>
+
+    <div class="hit-chips" id="sp-${side}-hits"></div>
+
+    <div class="pt-grid">
+      <button class="pt-btn" onclick="act({action:'kyorugi_point',side:'${side}',points:${pt1}})">+${pt1} PT</button>
+      <button class="pt-btn" onclick="act({action:'kyorugi_point',side:'${side}',points:${pt2}})">+${pt2} BODY</button>
+      <button class="pt-btn" onclick="act({action:'kyorugi_point',side:'${side}',points:${pt3}})">+${pt3} HEAD</button>
+      <button class="pt-btn spec" onclick="act({action:'kyorugi_point',side:'${side}',points:${advB}})">+${advB} TURN</button>
+      <button class="pt-btn spec" onclick="act({action:'kyorugi_point',side:'${side}',points:${advH}})">+${advH} SPIN</button>
+      <button class="pt-btn" onclick="act({action:'kyorugi_point',side:'${side}',points:5})">+5 WT</button>
+      <button class="pt-btn corr" onclick="act({action:'kyorugi_point',side:'${side}',points:-1})">-1 CORR</button>
+      <button class="pt-btn corr" onclick="act({action:'kyorugi_point',side:'${side}',points:-2})">-2 CORR</button>
+    </div>
+
+    <div class="gj-controls">
+      <button class="btn btn-amber" onclick="act({action:'kyorugi_gamjeom',side:'${side}',delta:1})">+ GAM-JEOM</button>
+      <button class="btn" onclick="act({action:'kyorugi_gamjeom',side:'${side}',delta:-1})">- GAM-JEOM</button>
+      <button class="btn btn-purple" onclick="openIvrModal('${side}')">🎥 IVR</button>
+    </div>
+  `;
+}
+
+function patchSideData(side, st) {
+  const km = st.kyorugi.match;
+  const kl = st.kyorugi.live;
+  const ks = st.kyorugi.settings;
+  const isB = side === "blue";
+  const score = isB ? kl.blueScore : kl.redScore;
+  const other = isB ? kl.redScore : kl.blueScore;
+  const gj = isB ? kl.blueGamjeom : kl.redGamjeom;
+  const rWon = isB ? kl.blueRoundsWon : kl.redRoundsWon;
+  const ivr = isB ? kl.blueIvr : kl.redIvr;
+  const hits = isB ? (kl.blueHits || {}) : (kl.redHits || {});
+  const roundsNeeded = Math.floor((ks.roundsTotal || 3) / 2) + 1;
+  const gjLim = Math.min(10, Math.max(5, ks.gamjeomLimit || 5));
+
+  document.getElementById(`sp-${side}-name`).textContent = isB ? km.blueName : km.redName;
+  document.getElementById(`sp-${side}-club`).textContent = isB ? km.blueClub : km.redClub;
+  const scEl = document.getElementById(`sp-${side}-score`);
+  scEl.textContent = score;
+  scEl.classList.toggle("lead", score > other);
+  document.getElementById(`sp-${side}-gj`).textContent = gj;
+  document.getElementById(`sp-${side}-ivr`).textContent = ivr;
+
+  let dots = "";
+  for (let i = 0; i < roundsNeeded; i++) dots += `<div class="sp-dot ${i < rWon ? 'won' : ''}"></div>`;
+  document.getElementById(`sp-${side}-dots`).innerHTML = dots;
+
+  let pips = "";
+  for (let i = 0; i < gjLim; i++) {
+    const on = i < gj;
+    pips += `<div class="gj-mpip ${on && i >= gjLim - 1 ? 'danger' : (on ? 'on' : '')}"></div>`;
+  }
+  document.getElementById(`sp-${side}-gjpips`).innerHTML = pips;
+
+  document.getElementById(`sp-${side}-hits`).innerHTML = `
+    <span class="hit-chip">1P: ${hits.p1 || 0}</span>
+    <span class="hit-chip">2B: ${hits.p2 || 0}</span>
+    <span class="hit-chip">3H: ${hits.p3 || 0}</span>
+    <span class="hit-chip" style="color:#FACC15;">4T: ${hits.p4 || 0}</span>
+    <span class="hit-chip" style="color:#FACC15;">6S: ${hits.p6 || 0}</span>
+  `;
+}
+
+function ensureRecJudgeTable(jKeys) {
+  if (jKeys.length === lastRecJudgeCount) return;
+  lastRecJudgeCount = jKeys.length;
+  document.getElementById("rec-judges-tbody").innerHTML = jKeys.map(jid => `
+    <tr>
+      <td style="font-weight:900;color:#38BDF8;">${jLabel(jid)}</td>
+      <td id="rj-${jid}-st">Live</td>
+      <td id="rj-${jid}-acc-td"><input id="rj-${jid}-acc" type="number" step="0.1" min="0" max="10" style="width:60px;background:#060D1A;color:#fff;border:1px solid #2C446B;border-radius:6px;padding:4px;" onchange="editRecJudge('${jid}','acc',this.value)" /></td>
+      <td><input id="rj-${jid}-sp" type="number" step="0.1" min="0" max="4" style="width:52px;background:#060D1A;color:#fff;border:1px solid #2C446B;border-radius:6px;padding:4px;" onchange="editRecJudge('${jid}','sp',this.value)" /></td>
+      <td><input id="rj-${jid}-rt" type="number" step="0.1" min="0" max="4" style="width:52px;background:#060D1A;color:#fff;border:1px solid #2C446B;border-radius:6px;padding:4px;" onchange="editRecJudge('${jid}','rt',this.value)" /></td>
+      <td><input id="rj-${jid}-ee" type="number" step="0.1" min="0" max="4" style="width:52px;background:#060D1A;color:#fff;border:1px solid #2C446B;border-radius:6px;padding:4px;" onchange="editRecJudge('${jid}','ee',this.value)" /></td>
+      <td id="rj-${jid}-pres" style="font-weight:900;color:#FACC15;">4.5</td>
+    </tr>
+  `).join("");
+}
+
+function render(st) {
+  S = st;
+  window.SUVAudio.handleStateAudio(st.audio);
+  if ((st.brand.logoVersion || 1) !== lastLogoVer) {
+    lastLogoVer = st.brand.logoVersion;
+    document.getElementById("nav-logo").src = "/logo.png?v=" + lastLogoVer;
+  }
+
+  document.getElementById("nav-sub").textContent = `${st.brand.tournament} • ${st.brand.mat}`;
+  syncGlobalCourtDropdown(st.brand.mat || "COURT 1");
+
+  // Global Schedule / Break bar
+  const gsb = document.getElementById("global-sched-bar");
+  if (st.schedule && st.schedule.active) {
+    gsb.style.display = "flex";
+    document.getElementById("gsb-title").textContent = st.schedule.title || "BREAK";
+    document.getElementById("gsb-clock").textContent = fmt(st.schedule.timeLeft);
+    document.getElementById("gsb-pause-btn").textContent = st.schedule.paused ? "▶ RESUME" : "⏸ PAUSE";
+  } else {
+    gsb.style.display = "none";
+  }
+  const qTvBtn = document.getElementById("btn-qr-tv");
+  if (qTvBtn) qTvBtn.textContent = st.showQrOnTv ? "📺 HIDE QR FROM TV" : "📺 SHOW QR ON TV";
+
+  // Keep Age/Form dropdowns synced after /api/info arrives
+  if (INFO.ageCategories && document.getElementById("rec-age").options.length > 0 && document.activeElement.id !== "rec-age" && st.recognized.current.ageCategory) {
+    document.getElementById("rec-age").value = st.recognized.current.ageCategory;
+  }
+  // Auto-assigned Judge Slots table inside QR modal
+  const slots = st.judgeSlots || {};
+  const sKeys = Object.keys(slots).sort();
+  document.getElementById("qr-judges-tbody").innerHTML = sKeys.map(jid => {
+    const info = slots[jid];
+    return `<tr>
+      <td style="font-weight:900;color:#FACC15;">${info.label || jLabel(jid)}</td>
+      <td style="color:#CBD5E1;">${info.device || "Phone"}</td>
+      <td>${info.online ? '<span style="color:#22C55E;font-weight:900;">● ONLINE</span>' : '<span style="color:#94A3B8;">Idle</span>'}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#64748B;">No phones connected yet. Scan the QR code!</td></tr>`;
+  ["kyorugi", "recognized", "freestyle"].forEach(m => {
+    document.getElementById("tab-" + m).classList.toggle("active", st.mode === m);
+    document.getElementById("sec-" + m).style.display = st.mode === m ? "block" : "none";
+  });
+
+  // ---- KYORUGI ----
+  const km = st.kyorugi.match;
+  const kl = st.kyorugi.live;
+  const ks = st.kyorugi.settings;
+  document.getElementById("k-match-hdr").textContent = `MATCH #${km.matchNumber}  •  ${km.category}  •  ${km.stage}`;
+  document.getElementById("k-hist-cnt").textContent = st.kyorugi.history.length;
+  document.getElementById("btn-undo").disabled = !kl.canUndo;
+  document.getElementById("quick-cons").value = String(ks.consensusCount || 1);
+  document.getElementById("k-rule-summary").textContent = `${ks.ruleSystem === "bestof3" ? "Best-of-3" : "Cumulative"} • PTG ${ks.ptgLimit} • GJ ${ks.gamjeomLimit}`;
+
+  const wb = document.getElementById("k-winner-banner");
+  if (kl.winner) {
+    wb.style.display = "flex";
+    document.getElementById("k-wb-text").textContent = `${kl.winner.name} (${kl.winner.side.toUpperCase()}) — ${kl.winner.method}: ${kl.winner.methodName}`;
+  } else wb.style.display = "none";
+
+  const ivrBar = document.getElementById("k-ivr-bar");
+  if (kl.ivrRequest) {
+    ivrBar.style.display = "flex";
+    document.getElementById("k-ivr-text").textContent = `🎥 IVR APPEAL (${kl.ivrRequest.side.toUpperCase()}): ${kl.ivrRequest.reason}`;
+  } else ivrBar.style.display = "none";
+
+  const lKey = `${km.flipped}_${ks.pt1Value}_${ks.pt2Value}_${ks.pt3Value}_${ks.advBodyPoints}_${ks.advHeadPoints}`;
+  if (lKey !== lastSideLayoutKey) {
+    lastSideLayoutKey = lKey;
+    buildSideSkeleton("k-left-panel", km.flipped ? "red" : "blue", ks.pt1Value||1, ks.pt2Value||2, ks.pt3Value||3, ks.advBodyPoints||4, ks.advHeadPoints||6);
+    buildSideSkeleton("k-right-panel", km.flipped ? "blue" : "red", ks.pt1Value||1, ks.pt2Value||2, ks.pt3Value||3, ks.advBodyPoints||4, ks.advHeadPoints||6);
+  }
+  patchSideData("blue", st);
+  patchSideData("red", st);
+
+  const dispTime = kl.phase === "precountdown" ? kl.preCountLeft : (kl.phase === "rest" ? kl.restLeft : (kl.phase === "kyeshi" ? kl.kyeshiLeft : kl.timeLeft));
+  const totTime = kl.phase === "rest" ? (ks.restDuration || 60) : (kl.phase === "kyeshi" ? (ks.kyeshiDuration || 60) : (ks.roundDuration || 120));
+  document.getElementById("kc-phase").textContent = `ROUND ${kl.round > ks.roundsTotal ? "GP" : kl.round} • ${kl.phase.toUpperCase()}`;
+  const clkEl = document.getElementById("kc-clock");
+  clkEl.textContent = kl.phase === "precountdown" ? `-${dispTime}s` : fmt(dispTime);
+  clkEl.className = "clock-digits" + (kl.phase === "rest" ? " rest" : (dispTime <= 10 && kl.phase === "running" ? " warn" : ""));
+  const progEl = document.getElementById("kc-prog");
+  progEl.style.width = Math.max(0, Math.min(100, (dispTime / Math.max(1, totTime)) * 100)) + "%";
+  progEl.style.background = kl.phase === "rest" ? "#FACC15" : (dispTime <= 10 && kl.phase === "running" ? "#EF4444" : "#38BDF8");
+  document.getElementById("kd-btn").textContent = kl.knockdownActive ? `STOP (${kl.knockdownCount})` : "🥊 10-COUNT";
+
+  let jHtml = "";
+  for (let i = 1; i <= (ks.judgeCount || 3); i++) {
+    const jid = "J" + i;
+    const on = !!st.judgesOnline[jid];
+    const rec = (kl.recentVotes || []).filter(v => v.judge === jid).slice(-1)[0];
+    let cls = on ? "on" : "";
+    let lbl = on ? `${jLabel(jid)} ●` : jLabel(jid);
+    if (rec) { cls += rec.side === "blue" ? " fb" : " fr"; lbl = `${jLabel(jid)} +${rec.points}`; }
+    jHtml += `<div class="jled ${cls}">${lbl}</div>`;
+  }
+  document.getElementById("kc-judges").innerHTML = jHtml;
+
+  document.getElementById("k-hit-log").innerHTML = (kl.hitLog || []).map(h =>
+    `<div class="hit-item ${h.side}"><span style="color:#94A3B8;font-family:Consolas;">[R${h.round} ${h.time}]</span><span>${h.text}</span></div>`
+  ).join("") || `<div style="color:#64748B;">Zero-latency WebSocket ready. Tap START or press SPACE.</div>`;
+
+  document.getElementById("k-rounds-tbody").innerHTML = (kl.roundResults || []).map(r =>
+    `<tr><td>R${r.round}</td><td style="color:#60A5FA;font-weight:900;">${r.blue}</td><td style="color:#F87171;font-weight:900;">${r.red}</td><td style="font-weight:900;color:#FACC15;">${r.winner.toUpperCase()}</td><td>${r.method}</td></tr>`
+  ).join("") || `<tr><td colspan="5" style="color:#64748B;">Completed rounds will appear here.</td></tr>`;
+
+  // ---- RECOGNIZED POOMSAE (1 / 2 / 3 ROUNDS + REVERSE COUNTDOWN + WT PROGRESSIVE DISPLAY) ----
+  const rec = st.recognized;
+  const rc = rec.current;
+  const rs = rec.settings;
+  const rTot = Math.max(1, Math.min(3, Number(rs.roundsTotal || 2)));
+  const curR = Math.max(1, Math.min(rTot, Number(rc.round || 1)));
+
+  document.getElementById("rec-rtot").value = String(rTot);
+  const recQ = rec.queue || [];
+  document.getElementById("rec-q-cnt").textContent = recQ.length;
+  const prevCnt = (rec.previousStack || []).length;
+  document.getElementById("rec-prev-cnt").textContent = prevCnt;
+  document.getElementById("rec-prev-btn").disabled = prevCnt === 0;
+  const nbPrev = document.getElementById("rec-nextbar-prev");
+  if (nbPrev) nbPrev.disabled = prevCnt === 0;
+  const nextBar = document.getElementById("rec-next-q-bar");
+  if (recQ.length > 0 || prevCnt > 0) {
+    nextBar.style.display = "flex";
+    if (recQ.length > 0) {
+      const n0 = recQ[0];
+      document.getElementById("rec-next-q-text").textContent = `${n0.athleteName}${n0.club ? ' (' + n0.club + ')' : ''} • ${n0.poomsae1}${rTot>=2 ? ' / ' + n0.poomsae2 : ''}`;
+    } else {
+      document.getElementById("rec-next-q-text").textContent = `Queue empty (${prevCnt} previous athlete${prevCnt===1?'':'s'} saved)`;
+    }
+  } else {
+    nextBar.style.display = "none";
+  }
+  if (document.getElementById("modal-rec-setup").classList.contains("open")) {
+    renderRecQueue();
+  }
+  document.getElementById("rec-jc").value = String(rs.judgeCount);
+  document.getElementById("rec-fmt").value = rs.matchFormat;
+  if (document.activeElement.id !== "rec-name") document.getElementById("rec-name").value = rc.athleteName;
+  if (document.activeElement.id !== "rec-club") document.getElementById("rec-club").value = rc.club;
+  if (document.activeElement.id !== "rec-age" && rc.ageCategory) document.getElementById("rec-age").value = rc.ageCategory;
+  if (document.activeElement.id !== "rec-cat") document.getElementById("rec-cat").value = rc.weightCategory || rc.category;
+
+  setFormSelectVal("rec-p1", "rec-p1-custom", rc.poomsae1);
+  setFormSelectVal("rec-p2", "rec-p2-custom", rc.poomsae2);
+  setFormSelectVal("rec-p3", "rec-p3-custom", rc.poomsae3);
+  document.getElementById("rec-p2-wrap").style.display = rTot >= 2 ? "flex" : "none";
+  document.getElementById("rec-p3-wrap").style.display = rTot >= 3 ? "flex" : "none";
+
+  const r1Pill = document.getElementById("rec-r1-pill");
+  const r2Pill = document.getElementById("rec-r2-pill");
+  const r3Pill = document.getElementById("rec-r3-pill");
+  r1Pill.className = "r-pill" + (curR === 1 ? " active" : "") + (rc.round1Result ? " done" : "");
+  r2Pill.className = "r-pill" + (curR === 2 ? " active" : "") + (rc.round2Result ? " done" : "");
+  r3Pill.className = "r-pill" + (curR === 3 ? " active" : "") + (rc.round3Result ? " done" : "");
+  r1Pill.textContent = rc.round1Result ? `R1 ✓ (${rc.round1Result.total.toFixed(2)})` : "ROUND 1";
+  r2Pill.textContent = rc.round2Result ? `R2 ✓ (${rc.round2Result.total.toFixed(2)})` : "ROUND 2";
+  r3Pill.textContent = rc.round3Result ? `R3 ✓ (${rc.round3Result.total.toFixed(2)})` : "ROUND 3";
+  r2Pill.style.display = rTot >= 2 ? "inline-block" : "none";
+  r3Pill.style.display = rTot >= 3 ? "inline-block" : "none";
+
+  const okBtn = document.getElementById("rec-okend-btn");
+  if (curR < rTot) {
+    if (rc.phase === `round${curR}_done`) {
+      okBtn.textContent = `▶ START ROUND ${curR + 1} (NEXT FORM)`;
+    } else {
+      okBtn.textContent = `✓ OK / END ROUND ${curR} (SHOW R${curR})`;
+    }
+  } else {
+    okBtn.textContent = rTot >= 2 ? `✓ OK / END R${curR} & SAVE AVG` : "✓ OK / END & SAVE SCORE";
+  }
+
+  const isRest = rc.phase === "rest";
+  const rDispT = rc.phase === "precountdown" ? rc.preCountLeft : (isRest ? rc.restLeft : rc.timeLeft);
+  document.getElementById("rec-phase-lbl").textContent = isRest
+    ? `REST COUNTDOWN BEFORE ROUND ${curR} (${rc.poomsae})`
+    : ((rc.phase === "round1_done" || rc.phase === "round2_done")
+        ? `ROUND ${curR} COMPLETE — OFFICIAL SCORE ON TV`
+        : `ROUND ${curR} OF ${rTot} • ${rc.poomsae} • REVERSE COUNTDOWN (${rc.phase.toUpperCase()})`);
+  const recT = document.getElementById("rec-timer-disp");
+  recT.textContent = rc.phase === "precountdown" ? `-${rDispT}s` : fmt(rDispT);
+  recT.style.color = isRest ? "#FACC15" : (rDispT <= 10 ? "#F87171" : "#FFFFFF");
+
+  document.getElementById("rec-ded-lbl").textContent = rc.deductions > 0 ? `-${rc.deductions.toFixed(1)}` : "";
+  document.getElementById("rec-f-acc").textContent = rc.finalAccuracy.toFixed(2);
+  document.getElementById("rec-f-pres").textContent = rc.finalPresentation.toFixed(2);
+  document.getElementById("rec-f-tot").textContent = rc.finalTotal.toFixed(3);
+  document.getElementById("rec-rev-btn").textContent = rc.revealed ? "📺 HIDE TV" : "📺 REVEAL TV";
+
+  const recGrid = document.getElementById("rec-scores-grid");
+  const recRCard = document.getElementById("rec-round-card");
+  const recAvgCard = document.getElementById("rec-avg-card");
+  if (curR === 1) {
+    recGrid.style.gridTemplateColumns = "1fr 1fr 1.25fr";
+    recAvgCard.style.display = "none";
+    recRCard.classList.add("tot");
+    document.getElementById("rec-f-tot").style.color = "";
+    document.getElementById("rec-acc-lbl").textContent = "R1 ACCURACY";
+    document.getElementById("rec-pres-lbl").textContent = "R1 PRESENTATION";
+    document.getElementById("rec-r-lbl").textContent = rTot >= 2 ? "ROUND 1 SCORE" : "FINAL SCORE";
+    document.getElementById("rec-r12-summary").textContent = rc.round1Result
+      ? `ROUND 1 LOCKED: ${rc.round1Result.total.toFixed(3)}`
+      : `ROUND 1 IN PROGRESS`;
+  } else {
+    recGrid.style.gridTemplateColumns = "1fr 1fr 1fr 1.15fr";
+    recAvgCard.style.display = "block";
+    recRCard.classList.remove("tot");
+    document.getElementById("rec-f-tot").style.color = "#38BDF8";
+    document.getElementById("rec-acc-lbl").textContent = `R${curR} ACCURACY`;
+    document.getElementById("rec-pres-lbl").textContent = `R${curR} PRESENTATION`;
+    document.getElementById("rec-r-lbl").textContent = `ROUND ${curR} SCORE`;
+    recAvgCard.querySelector(".pbs-lbl").textContent = curR === 2 ? "2-ROUND AVG (WT)" : "3-ROUND AVG (WT)";
+    const avgTxt = (rc.combinedAvg !== null && rc.combinedAvg !== undefined) ? Number(rc.combinedAvg).toFixed(3) : rc.finalTotal.toFixed(3);
+    document.getElementById("rec-avg-tot").textContent = avgTxt;
+    document.getElementById("rec-r12-summary").textContent =
+      `R1: ${rc.round1Result ? rc.round1Result.total.toFixed(3) : "--"}  |  R2: ${rc.round2Result ? rc.round2Result.total.toFixed(3) : (curR===2?rc.finalTotal.toFixed(3):"--")}${rTot===3 ? '  |  R3: ' + (rc.round3Result ? rc.round3Result.total.toFixed(3) : (curR===3?rc.finalTotal.toFixed(3):"--")) : ''}  |  AVG: ${avgTxt}`;
+  }
+
+  const h2hBox = document.getElementById("rec-h2h-box");
+  if (rs.matchFormat === "h2h") {
+    h2hBox.style.display = "block";
+    document.getElementById("h2h-b-btn").style.outline = rc.side === "blue" ? "2px solid #FACC15" : "none";
+    document.getElementById("h2h-r-btn").style.outline = rc.side === "red" ? "2px solid #FACC15" : "none";
+    document.getElementById("rec-h2h-summary").textContent = `BLUE: ${rec.h2h.blueAvg !== null ? Number(rec.h2h.blueAvg).toFixed(3) : "--"}  |  RED: ${rec.h2h.redAvg !== null ? Number(rec.h2h.redAvg).toFixed(3) : "--"}`;
+  } else h2hBox.style.display = "none";
+
+  const rKeys = Object.keys(rc.judges).sort();
+  ensureRecJudgeTable(rKeys);
+  rKeys.forEach(jid => {
+    const j = rc.judges[jid];
+    const pres = Number(j.sp) + Number(j.rt) + Number(j.ee);
+    const dAcc = (rc.droppedAcc || []).includes(jid);
+    const dPre = (rc.droppedPres || []).includes(jid);
+    const online = !!st.judgesOnline[jid];
+    document.getElementById(`rj-${jid}-st`).innerHTML = j.submitted
+      ? '<span style="color:#22C55E;font-weight:900;">OK ✓</span>'
+      : (online ? '<span style="color:#38BDF8;font-weight:800;">● Live</span>' : '<span style="color:#64748B;">Desk</span>');
+    document.getElementById(`rj-${jid}-acc-td`).className = dAcc ? "dropped-txt" : "";
+    const setIf = (id, val) => { const inp = document.getElementById(id); if (inp && document.activeElement !== inp) inp.value = Number(val).toFixed(1); };
+    setIf(`rj-${jid}-acc`, j.acc); setIf(`rj-${jid}-sp`, j.sp); setIf(`rj-${jid}-rt`, j.rt); setIf(`rj-${jid}-ee`, j.ee);
+    const pCell = document.getElementById(`rj-${jid}-pres`);
+    pCell.textContent = pres.toFixed(1); pCell.className = dPre ? "dropped-txt" : "";
+  });
+
+  document.getElementById("rec-rank-tbody").innerHTML = (rec.rankings || []).map((r, i) => `
+    <tr>
+      <td style="font-weight:900;color:${i===0?'#FACC15':'#CBD5E1'};">${i + 1}</td>
+      <td><strong>${r.name}</strong><div style="font-size:11px;color:#94A3B8;">${r.club}${r.ageCategory ? ' • ' + r.ageCategory : ''}</div></td>
+      <td>${r.r1 !== undefined && r.r1 !== null ? Number(r.r1).toFixed(2) : "--"}</td>
+      <td>${r.r2 !== undefined && r.r2 !== null ? Number(r.r2).toFixed(2) : "--"}</td>
+      <td>${r.r3 !== undefined && r.r3 !== null ? Number(r.r3).toFixed(2) : "--"}</td>
+      <td>${Number(r.pres).toFixed(2)}</td>
+      <td style="font-weight:900;color:#FACC15;">${Number(r.total).toFixed(3)}</td>
+      <td><button class="btn" onclick="act({action:'poomsae_delete_rank',mode:'recognized',id:'${r.id}'})">✕</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" style="color:#64748B;">Complete rounds with OK / END to rank athletes.</td></tr>`;
+
+  // ---- FREESTYLE POOMSAE ----
+  const fs = st.freestyle;
+  document.getElementById("fs-jc").value = String(fs.settings.judgeCount);
+  document.getElementById("fs-tdir").value = fs.settings.timerDirection || "up";
+  if (document.activeElement.id !== "fs-name") document.getElementById("fs-name").value = fs.current.athleteName;
+  if (document.activeElement.id !== "fs-club") document.getElementById("fs-club").value = fs.current.club;
+  if (document.activeElement.id !== "fs-age" && fs.current.ageCategory) document.getElementById("fs-age").value = fs.current.ageCategory;
+  if (document.activeElement.id !== "fs-cat") document.getElementById("fs-cat").value = fs.current.weightCategory || fs.current.category;
+  const fsT = document.getElementById("fs-timer-disp");
+  fsT.textContent = fmt(fs.current.timer);
+  const fsOk = fs.settings.timerDirection !== "reverse" && fs.current.timer >= fs.settings.timeMin && fs.current.timer <= fs.settings.timeMax;
+  const fsWarn = fs.settings.timerDirection === "reverse" ? (fs.current.timer <= 10) : (fs.current.timer > fs.settings.timeMax);
+  fsT.style.color = fsOk ? "#22C55E" : (fsWarn ? "#F87171" : "#FACC15");
+  document.getElementById("fs-ded-lbl").textContent = fs.current.deductions > 0 ? `-${fs.current.deductions.toFixed(1)}` : "";
+  document.getElementById("fs-f-tech").textContent = fs.current.finalTech.toFixed(2);
+  document.getElementById("fs-f-pres").textContent = fs.current.finalPres.toFixed(2);
+  document.getElementById("fs-f-tot").textContent = fs.current.finalTotal.toFixed(3);
+  document.getElementById("fs-rev-btn").textContent = fs.current.revealed ? "📺 HIDE TV" : "📺 REVEAL TV";
+
+  document.getElementById("fs-judges-tbody").innerHTML = Object.keys(fs.current.judges).sort().map(jid => {
+    const j = fs.current.judges[jid];
+    const tech = [1,2,3,4,5,6].reduce((a, i) => a + Number(j["t"+i] || 0), 0);
+    const pres = [1,2,3,4].reduce((a, i) => a + Number(j["p"+i] || 0), 0);
+    const dT = (fs.current.droppedTech || []).includes(jid);
+    const dP = (fs.current.droppedPres || []).includes(jid);
+    const online = !!st.judgesOnline[jid];
+    return `<tr>
+      <td style="font-weight:900;color:#38BDF8;">${jLabel(jid)}</td>
+      <td>${j.submitted ? '<span style="color:#22C55E;font-weight:900;">OK ✓</span>' : (online ? '<span style="color:#38BDF8;">● Live</span>' : '<span style="color:#64748B;">Waiting</span>')}</td>
+      <td class="${dT ? 'dropped-txt' : ''}" style="font-weight:800;">${tech.toFixed(2)}</td>
+      <td class="${dP ? 'dropped-txt' : ''}" style="font-weight:800;">${pres.toFixed(2)}</td>
+      <td style="font-weight:900;color:#FACC15;">${(tech + pres).toFixed(2)}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("fs-rank-tbody").innerHTML = (fs.rankings || []).map((r, i) => `
+    <tr>
+      <td style="font-weight:900;color:${i===0?'#FACC15':'#CBD5E1'};">${i + 1}</td>
+      <td><strong>${r.name}</strong><div style="font-size:11px;color:#94A3B8;">${r.club}</div></td>
+      <td>${Number(r.tech).toFixed(2)}</td>
+      <td>${Number(r.pres).toFixed(2)}</td>
+      <td style="color:#F87171;">-${Number(r.ded || 0).toFixed(1)}</td>
+      <td style="font-weight:900;color:#FACC15;">${Number(r.total).toFixed(3)}</td>
+      <td><button class="btn" onclick="act({action:'poomsae_delete_rank',mode:'freestyle',id:'${r.id}'})">✕</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" style="color:#64748B;">No saved Freestyle scores yet.</td></tr>`;
+}
+
+// WINNER MODAL
+function openWinnerModal() {
+  if (!S) return;
+  selWinSide = S.kyorugi.live.blueScore >= S.kyorugi.live.redScore ? "blue" : "red";
+  renderWinnerModalState();
+  openModal("modal-winner");
+}
+function renderWinnerModalState() {
+  const km = S.kyorugi.match;
+  const bBtn = document.getElementById("win-pick-blue");
+  const rBtn = document.getElementById("win-pick-red");
+  bBtn.textContent = `CHUNG (BLUE) — ${km.blueName}`;
+  rBtn.textContent = `HONG (RED) — ${km.redName}`;
+  bBtn.style.outline = selWinSide === "blue" ? "3px solid #FACC15" : "none";
+  rBtn.style.outline = selWinSide === "red" ? "3px solid #FACC15" : "none";
+  document.getElementById("win-method-grid").innerHTML = Object.entries(INFO.winMethods).map(([code, desc]) => `
+    <button class="wm-btn ${code === selWinMethod ? 'sel' : ''}" onclick="pickWinMethod('${code}')">
+      <div class="wm-code">${code}</div><div class="wm-desc">${desc}</div>
+    </button>
+  `).join("");
+}
+function pickWinSide(side) { selWinSide = side; renderWinnerModalState(); }
+function pickWinMethod(code) { selWinMethod = code; renderWinnerModalState(); }
+function confirmDeclareWinner() {
+  act({ action: "kyorugi_declare_winner", side: selWinSide, method: selWinMethod });
+  closeModal("modal-winner");
+}
+
+// SETUP & QUEUE
+function openSetupModal() {
+  if (!S) return;
+  const km = S.kyorugi.match;
+  document.getElementById("set-tour").value = S.brand.tournament;
+  setCourtControl("set-mat-sel", "set-mat", S.brand.mat || "COURT 1");
+  document.getElementById("set-mnum").value = km.matchNumber;
+  document.getElementById("set-stage").value = km.stage;
+  if (km.ageCategory) document.getElementById("set-age").value = km.ageCategory;
+  document.getElementById("set-wt").value = km.weightCategory || "";
+  document.getElementById("set-cat").value = km.category;
+  document.getElementById("set-bname").value = km.blueName;
+  document.getElementById("set-rname").value = km.redName;
+  document.getElementById("set-bclub").value = km.blueClub;
+  document.getElementById("set-rclub").value = km.redClub;
+  renderQueue();
+  openModal("modal-setup");
+}
+function renderQueue() {
+  document.getElementById("queue-tbody").innerHTML = (S.kyorugi.queue || []).map((q, i) => `
+    <tr>
+      <td>#${q.matchNumber}</td><td>${q.category}</td>
+      <td><span style="color:#60A5FA;">${q.blueName}</span> vs <span style="color:#F87171;">${q.redName}</span></td>
+      <td>
+        <button class="btn btn-green" onclick="act({action:'kyorugi_queue_load',index:${i}});closeModal('modal-setup')">LOAD</button>
+        <button class="btn btn-red" onclick="act({action:'kyorugi_queue_remove',index:${i}}).then(()=>setTimeout(renderQueue,200))">✕</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" style="color:#64748B;">Bout queue is empty.</td></tr>`;
+}
+function saveMatchSetup() {
+  act({ action: "update_brand", tournament: document.getElementById("set-tour").value, mat: getCourtControl("set-mat-sel", "set-mat") });
+  act({
+    action: "kyorugi_setup",
+    match: {
+      matchNumber: Number(document.getElementById("set-mnum").value),
+      stage: document.getElementById("set-stage").value,
+      ageCategory: document.getElementById("set-age").value,
+      weightCategory: document.getElementById("set-wt").value,
+      category: document.getElementById("set-cat").value,
+      blueName: document.getElementById("set-bname").value,
+      redName: document.getElementById("set-rname").value,
+      blueClub: document.getElementById("set-bclub").value,
+      redClub: document.getElementById("set-rclub").value
+    }
+  });
+  closeModal("modal-setup");
+}
+function addToQueue() {
+  act({
+    action: "kyorugi_queue_add",
+    item: {
+      matchNumber: Number(document.getElementById("set-mnum").value) + (S.kyorugi.queue.length + 1),
+      stage: document.getElementById("set-stage").value,
+      ageCategory: document.getElementById("set-age").value,
+      weightCategory: document.getElementById("set-wt").value,
+      category: document.getElementById("set-cat").value,
+      blueName: document.getElementById("set-bname").value,
+      redName: document.getElementById("set-rname").value,
+      blueClub: document.getElementById("set-bclub").value,
+      redClub: document.getElementById("set-rclub").value
+    }
+  }).then(() => setTimeout(renderQueue, 200));
+}
+
+// IVR & HISTORY
+function openIvrModal(preSide) {
+  if (!S) return;
+  const bBtn = document.getElementById("ivr-req-blue");
+  const rBtn = document.getElementById("ivr-req-red");
+  bBtn.textContent = `BLUE IVR REQUEST (${S.kyorugi.live.blueIvr} left)`;
+  rBtn.textContent = `RED IVR REQUEST (${S.kyorugi.live.redIvr} left)`;
+  bBtn.disabled = S.kyorugi.live.blueIvr <= 0;
+  rBtn.disabled = S.kyorugi.live.redIvr <= 0;
+  bBtn.style.outline = preSide === "blue" ? "3px solid #FACC15" : "none";
+  rBtn.style.outline = preSide === "red" ? "3px solid #FACC15" : "none";
+  openModal("modal-ivr");
+}
+function requestIvr(side) {
+  act({ action: "kyorugi_ivr_request", side, reason: document.getElementById("ivr-reason").value });
+  closeModal("modal-ivr");
+}
+function openHistoryModal() {
+  document.getElementById("hist-tbody").innerHTML = (S.kyorugi.history || []).map(h => `
+    <tr>
+      <td>${h.timestamp}</td><td>#${h.matchNumber}</td><td>${h.category}</td>
+      <td>${h.blueName} vs ${h.redName}</td>
+      <td style="font-weight:900;color:${h.winnerSide==='blue'?'#60A5FA':'#F87171'};">${h.winnerName}</td>
+      <td style="color:#FACC15;font-weight:900;">${h.method}</td>
+      <td>
+        <button class="btn btn-amber" onclick="act({action:'kyorugi_history_show_winner',id:'${h.id}'})">TV</button>
+        <button class="btn btn-red" onclick="act({action:'kyorugi_history_delete',id:'${h.id}'}).then(()=>setTimeout(openHistoryModal,200))">✕</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" style="color:#64748B;">No matches recorded yet.</td></tr>`;
+  openModal("modal-history");
+}
+
+// MASTER SETTINGS POPULATION & SAVE (ALL 4 TABS!)
+function populateSettingsForm() {
+  const ks = S.kyorugi.settings;
+  document.getElementById("cfg-rule").value = ks.ruleSystem;
+  document.getElementById("cfg-rounds").value = ks.roundsTotal;
+  document.getElementById("cfg-rdur").value = ks.roundDuration;
+  document.getElementById("cfg-rest").value = ks.restDuration;
+  document.getElementById("cfg-pre").value = ks.preCountdown;
+  document.getElementById("cfg-kyeshi").value = ks.kyeshiDuration;
+  document.getElementById("cfg-ptg").value = ks.ptgLimit;
+  document.getElementById("cfg-gj").value = ks.gamjeomLimit;
+  document.getElementById("cfg-ivr").value = ks.ivrQuota;
+  document.getElementById("cfg-gpdur").value = ks.goldenPointDuration || 60;
+  document.getElementById("cfg-pt1").value = ks.pt1Value || 1;
+  document.getElementById("cfg-pt2").value = ks.pt2Value || 2;
+  document.getElementById("cfg-pt3").value = ks.pt3Value || 3;
+  document.getElementById("cfg-advb").value = ks.advBodyPoints;
+  document.getElementById("cfg-advh").value = ks.advHeadPoints;
+  document.getElementById("cfg-jc").value = String(ks.judgeCount);
+  document.getElementById("cfg-cons").value = String(ks.consensusCount);
+  document.getElementById("cfg-winms").value = ks.consensusWindowMs;
+  document.getElementById("cfg-autowin").value = String(ks.autoDeclareWinner);
+
+  const rs = S.recognized.settings;
+  document.getElementById("cfg-rec-rounds").value = String(rs.roundsTotal || 2);
+  document.getElementById("cfg-rec-dur").value = rs.roundDuration || 90;
+  document.getElementById("cfg-rec-rest").value = rs.restDuration || 30;
+  document.getElementById("cfg-rec-pre").value = rs.preCountdown || 3;
+  document.getElementById("cfg-rec-jc").value = String(rs.judgeCount);
+  document.getElementById("cfg-rec-drop").value = String(rs.dropHighLow);
+  document.getElementById("cfg-rec-maxa").value = rs.maxAccuracy || 4.0;
+  document.getElementById("cfg-rec-maxp").value = rs.maxPresentation || 6.0;
+  document.getElementById("cfg-rec-pen").value = rs.penaltyStep || 0.3;
+  document.getElementById("cfg-rec-buz").value = String(rs.autoBuzzer !== false);
+
+  const fs = S.freestyle.settings;
+  document.getElementById("cfg-fs-jc").value = String(fs.judgeCount);
+  document.getElementById("cfg-fs-dir").value = fs.timerDirection || "up";
+  document.getElementById("cfg-fs-min").value = fs.timeMin || 90;
+  document.getElementById("cfg-fs-max").value = fs.timeMax || 100;
+  document.getElementById("cfg-fs-pre").value = fs.preCountdown || 0;
+  document.getElementById("cfg-fs-drop").value = String(fs.dropHighLow);
+  document.getElementById("cfg-fs-pen").value = fs.penaltyStep || 0.3;
+
+  document.getElementById("cfg-appname").value = S.brand.appName;
+  document.getElementById("cfg-tourname").value = S.brand.tournament;
+  setCourtControl("cfg-mat-sel", "cfg-matname", S.brand.mat || "COURT 1");
+  document.getElementById("cfg-bstyle").value = S.audio.buzzerStyle;
+  document.getElementById("cfg-vol").value = S.audio.volume;
+  document.getElementById("cfg-muted").value = String(!!S.audio.muted);
+}
+
+function saveAllSettings() {
+  act({
+    action: "kyorugi_settings",
+    settings: {
+      ruleSystem: document.getElementById("cfg-rule").value,
+      roundsTotal: Number(document.getElementById("cfg-rounds").value),
+      roundDuration: Number(document.getElementById("cfg-rdur").value),
+      restDuration: Number(document.getElementById("cfg-rest").value),
+      preCountdown: Number(document.getElementById("cfg-pre").value),
+      kyeshiDuration: Number(document.getElementById("cfg-kyeshi").value),
+      ptgLimit: Number(document.getElementById("cfg-ptg").value),
+      gamjeomLimit: Number(document.getElementById("cfg-gj").value),
+      ivrQuota: Number(document.getElementById("cfg-ivr").value),
+      goldenPointDuration: Number(document.getElementById("cfg-gpdur").value),
+      pt1Value: Number(document.getElementById("cfg-pt1").value),
+      pt2Value: Number(document.getElementById("cfg-pt2").value),
+      pt3Value: Number(document.getElementById("cfg-pt3").value),
+      advBodyPoints: Number(document.getElementById("cfg-advb").value),
+      advHeadPoints: Number(document.getElementById("cfg-advh").value),
+      judgeCount: Number(document.getElementById("cfg-jc").value),
+      consensusCount: Number(document.getElementById("cfg-cons").value),
+      consensusWindowMs: Number(document.getElementById("cfg-winms").value),
+      autoDeclareWinner: document.getElementById("cfg-autowin").value === "true"
+    }
+  });
+  act({
+    action: "poomsae_settings",
+    mode: "recognized",
+    settings: {
+      roundsTotal: Number(document.getElementById("cfg-rec-rounds").value),
+      roundDuration: Number(document.getElementById("cfg-rec-dur").value),
+      restDuration: Number(document.getElementById("cfg-rec-rest").value),
+      preCountdown: Number(document.getElementById("cfg-rec-pre").value),
+      judgeCount: Number(document.getElementById("cfg-rec-jc").value),
+      dropHighLow: document.getElementById("cfg-rec-drop").value === "true",
+      maxAccuracy: Number(document.getElementById("cfg-rec-maxa").value),
+      maxPresentation: Number(document.getElementById("cfg-rec-maxp").value),
+      penaltyStep: Number(document.getElementById("cfg-rec-pen").value),
+      autoBuzzer: document.getElementById("cfg-rec-buz").value === "true"
+    }
+  });
+  act({
+    action: "poomsae_settings",
+    mode: "freestyle",
+    settings: {
+      judgeCount: Number(document.getElementById("cfg-fs-jc").value),
+      timerDirection: document.getElementById("cfg-fs-dir").value,
+      timeMin: Number(document.getElementById("cfg-fs-min").value),
+      timeMax: Number(document.getElementById("cfg-fs-max").value),
+      preCountdown: Number(document.getElementById("cfg-fs-pre").value),
+      dropHighLow: document.getElementById("cfg-fs-drop").value === "true",
+      penaltyStep: Number(document.getElementById("cfg-fs-pen").value)
+    }
+  });
+  act({
+    action: "update_brand",
+    appName: document.getElementById("cfg-appname").value,
+    tournament: document.getElementById("cfg-tourname").value,
+    mat: getCourtControl("cfg-mat-sel", "cfg-matname")
+  });
+  act({
+    action: "update_audio",
+    buzzerStyle: document.getElementById("cfg-bstyle").value,
+    volume: Number(document.getElementById("cfg-vol").value),
+    muted: document.getElementById("cfg-muted").value === "true"
+  });
+  closeModal("modal-settings");
+}
+async function uploadCustomLogo(input) {
+  const f = input.files[0];
+  if (!f) return;
+  await fetch("/api/logo/upload", { method: "POST", body: await f.arrayBuffer() });
+}
+
+// POOMSAE HELPERS
+function syncSetupCatPreview() {
+  const age = document.getElementById("set-age").value;
+  const wt = document.getElementById("set-wt").value.trim();
+  document.getElementById("set-cat").value = wt ? `${age} ${wt}` : age;
+}
+function onRecAgeChange() {
+  const age = document.getElementById("rec-age").value;
+  if (age.includes("Pee-Wee")) {
+    document.getElementById("rec-p1").value = "Punches";
+    document.getElementById("rec-p2").value = "Basic 1";
+  }
+  saveRecSetup();
+}
+function onFsAgeChange() { saveFsSetup(); }
+function saveRecSetup() {
+  const age = document.getElementById("rec-age").value;
+  const wt = document.getElementById("rec-cat").value.trim();
+  act({
+    action: "poomsae_setup",
+    mode: "recognized",
+    current: {
+      athleteName: document.getElementById("rec-name").value,
+      club: document.getElementById("rec-club").value,
+      ageCategory: age,
+      weightCategory: wt,
+      category: wt ? `${age} • ${wt}` : age,
+      poomsae1: getFormSelectVal("rec-p1", "rec-p1-custom"),
+      poomsae2: getFormSelectVal("rec-p2", "rec-p2-custom"),
+      poomsae3: getFormSelectVal("rec-p3", "rec-p3-custom")
+    }
+  });
+}
+function openRecSetupModal(focusCsv) {
+  if (!S) return;
+  const rc = S.recognized.current;
+  const rs = S.recognized.settings;
+  document.getElementById("rset-tour").value = S.brand.tournament;
+  setCourtControl("rset-mat-sel", "rset-mat", S.brand.mat || "COURT 1");
+  document.getElementById("rset-name").value = rc.athleteName || "";
+  document.getElementById("rset-club").value = rc.club || "";
+  if (rc.ageCategory) document.getElementById("rset-age").value = rc.ageCategory;
+  document.getElementById("rset-wt").value = rc.weightCategory || "";
+  document.getElementById("rset-rtot").value = String(rs.roundsTotal || 2);
+  document.getElementById("rset-side").value = rc.side || "blue";
+  setFormSelectVal("rset-p1", "rset-p1-custom", rc.poomsae1);
+  setFormSelectVal("rset-p2", "rset-p2-custom", rc.poomsae2);
+  setFormSelectVal("rset-p3", "rset-p3-custom", rc.poomsae3);
+  toggleRecModalForms();
+  renderRecQueue();
+  previewRecCsv();
+  openModal("modal-rec-setup");
+  if (focusCsv) {
+    setTimeout(() => {
+      const box = document.getElementById("rec-csv-box");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("rec-csv-text")?.focus();
+    }, 80);
+  }
+}
+function toggleRecModalForms() {
+  const rt = Number(document.getElementById("rset-rtot").value || 2);
+  document.getElementById("rset-p2-wrap").style.display = rt >= 2 ? "flex" : "none";
+  document.getElementById("rset-p3-wrap").style.display = rt >= 3 ? "flex" : "none";
+}
+function onRecModalAgeChange() {
+  const age = document.getElementById("rset-age").value;
+  if (age.includes("Pee-Wee")) {
+    setFormSelectVal("rset-p1", "rset-p1-custom", "Punches");
+    setFormSelectVal("rset-p2", "rset-p2-custom", "Basic 1");
+    setFormSelectVal("rset-p3", "rset-p3-custom", "Basic 2");
+  }
+}
+function buildRecFormItem() {
+  const age = document.getElementById("rset-age").value;
+  const wt = document.getElementById("rset-wt").value.trim();
+  return {
+    athleteName: document.getElementById("rset-name").value.trim() || "ATHLETE",
+    club: document.getElementById("rset-club").value.trim(),
+    ageCategory: age,
+    weightCategory: wt,
+    category: wt ? `${age} • ${wt}` : age,
+    side: document.getElementById("rset-side").value || "blue",
+    poomsae1: getFormSelectVal("rset-p1", "rset-p1-custom"),
+    poomsae2: getFormSelectVal("rset-p2", "rset-p2-custom"),
+    poomsae3: getFormSelectVal("rset-p3", "rset-p3-custom")
+  };
+}
+function saveRecModalSetup() {
+  const item = buildRecFormItem();
+  const rt = Number(document.getElementById("rset-rtot").value || 2);
+  act({ action: "update_brand", tournament: document.getElementById("rset-tour").value, mat: getCourtControl("rset-mat-sel", "rset-mat") });
+  act({ action: "poomsae_settings", mode: "recognized", settings: { roundsTotal: rt } });
+  act({ action: "poomsae_setup", mode: "recognized", current: item });
+  closeModal("modal-rec-setup");
+}
+function addRecToQueue() {
+  const item = buildRecFormItem();
+  act({ action: "poomsae_queue_add", mode: "recognized", item });
+  // Clear name field so operator can quickly type the next competitor
+  const nameInp = document.getElementById("rset-name");
+  nameInp.value = "";
+  nameInp.focus();
+}
+function renderRecQueue() {
+  if (!S) return;
+  const q = S.recognized.queue || [];
+  const rt = Number(S.recognized.settings.roundsTotal || 2);
+  document.getElementById("rset-q-cnt").textContent = q.length;
+  document.getElementById("rec-queue-tbody").innerHTML = q.map((item, i) => {
+    const forms = [item.poomsae1];
+    if (rt >= 2) forms.push(item.poomsae2);
+    if (rt >= 3) forms.push(item.poomsae3);
+    return `<tr>
+      <td style="font-weight:900;color:#FACC15;">${i + 1}</td>
+      <td><strong>${item.athleteName}</strong><div style="font-size:11px;color:#94A3B8;">${item.club || ""}</div></td>
+      <td style="font-size:12px;">${item.ageCategory || ""}${item.weightCategory ? '<br/><span style="color:#94A3B8;">' + item.weightCategory + '</span>' : ''}</td>
+      <td style="font-size:12px;color:#38BDF8;">${forms.join(" / ")}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn" style="padding:5px 7px;" onclick="act({action:'poomsae_queue_move',mode:'recognized',index:${i},delta:-1})" ${i===0?'disabled':''}>▲</button>
+        <button class="btn" style="padding:5px 7px;" onclick="act({action:'poomsae_queue_move',mode:'recognized',index:${i},delta:1})" ${i===q.length-1?'disabled':''}>▼</button>
+        <button class="btn btn-green" style="padding:5px 9px;" onclick="act({action:'poomsae_queue_load',mode:'recognized',index:${i}});closeModal('modal-rec-setup')">LOAD</button>
+        <button class="btn btn-red" style="padding:5px 8px;" onclick="act({action:'poomsae_queue_remove',mode:'recognized',index:${i}})">✕</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:#64748B;">Queue is empty. Fill the form above and click "+ ADD ATHLETE TO QUEUE".</td></tr>`;
+}
+function editRecJudge(jid, field, val) {
+  const scores = {}; scores[field] = parseFloat(val) || 0;
+  act({ action: "poomsae_judge_score", mode: "recognized", judge: jid, scores });
+}
+function saveFsSetup() {
+  const age = document.getElementById("fs-age").value;
+  const wt = document.getElementById("fs-cat").value.trim();
+  act({
+    action: "poomsae_setup",
+    mode: "freestyle",
+    current: {
+      athleteName: document.getElementById("fs-name").value,
+      club: document.getElementById("fs-club").value,
+      ageCategory: age,
+      weightCategory: wt,
+      category: wt ? `${age} • ${wt}` : age
+    }
+  });
+}
+function okEndFreestyle() {
+  pauseMusicAndTimer();
+  act({ action: "poomsae_ok_end", mode: "freestyle" });
+}
+
+// INTERNAL MUSIC PLAYER + REAL FFT ANALYZER
+let vizCtx = null, analyser = null, freqData = null;
+function initAudioAnalyser() {
+  if (analyser) return;
+  try {
+    const audio = document.getElementById("fs-audio");
+    const AC = window.AudioContext || window.webkitAudioContext;
+    vizCtx = new AC();
+    const src = vizCtx.createMediaElementSource(audio);
+    analyser = vizCtx.createAnalyser();
+    analyser.fftSize = 128;
+    src.connect(analyser);
+    analyser.connect(vizCtx.destination);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+  } catch (_) {}
+}
+async function loadMusicList() {
+  try {
+    const res = await fetch("/api/music/list").then(r => r.json());
+    const sel = document.getElementById("music-select");
+    const curVal = sel.value;
+    sel.innerHTML = `<option value="">-- Built-in Offline Demo Beat --</option>` +
+      (res.files || []).map(f => `<option value="${f}">${f}</option>`).join("");
+    if (curVal) sel.value = curVal;
+  } catch (_) {}
+}
+async function uploadMusicFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const res = await fetch(`/api/music/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", body: await file.arrayBuffer() }).then(r => r.json());
+  if (res.ok) { await loadMusicList(); document.getElementById("music-select").value = res.filename; selectMusicTrack(res.filename); }
+}
+function selectMusicTrack(fn) {
+  const audio = document.getElementById("fs-audio");
+  if (fn) audio.src = `/api/music/file/${encodeURIComponent(fn)}`;
+  else audio.removeAttribute("src");
+  act({ action: "poomsae_setup", mode: "freestyle", current: { musicFile: fn } });
+}
+async function deleteSelectedMusic() {
+  const fn = document.getElementById("music-select").value;
+  if (!fn || !confirm(`Delete "${fn}"?`)) return;
+  await fetch("/api/music/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: fn }) });
+  document.getElementById("fs-audio").removeAttribute("src");
+  await loadMusicList();
+}
+function setMusicVol(v) { document.getElementById("fs-audio").volume = Number(v); }
+function startDemoBeat() {
+  stopDemoBeat();
+  let step = 0;
+  demoBeatTimer = setInterval(() => { window.SUVAudio.play(step % 4 === 0 ? "gong" : "beep", 0.55, "gong", false); step++; }, 480);
+}
+function stopDemoBeat() { if (demoBeatTimer) { clearInterval(demoBeatTimer); demoBeatTimer = null; } }
+function playMusicAndTimer() {
+  const fn = document.getElementById("music-select").value;
+  const audio = document.getElementById("fs-audio");
+  if (fn) {
+    initAudioAnalyser();
+    if (vizCtx && vizCtx.state === "suspended") vizCtx.resume().catch(() => {});
+    if (!audio.src || !audio.src.includes(encodeURIComponent(fn))) audio.src = `/api/music/file/${encodeURIComponent(fn)}`;
+    audio.play().catch(() => {});
+  } else startDemoBeat();
+  act({ action: "poomsae_timer", mode: "freestyle", cmd: "start" });
+}
+function pauseMusicAndTimer() {
+  document.getElementById("fs-audio").pause();
+  stopDemoBeat();
+  act({ action: "poomsae_timer", mode: "freestyle", cmd: "stop" });
+}
+function stopMusicAndTimer() {
+  const a = document.getElementById("fs-audio");
+  a.pause(); a.currentTime = 0;
+  stopDemoBeat();
+  act({ action: "poomsae_timer", mode: "freestyle", cmd: "reset" });
+}
+
+(function drawSpectrum() {
+  const cv = document.getElementById("music-viz");
+  const c = cv.getContext("2d");
+  const audio = document.getElementById("fs-audio");
+  function frame() {
+    c.fillStyle = "#030710"; c.fillRect(0, 0, cv.width, cv.height);
+    const bars = 48, bw = cv.width / bars;
+    if (analyser && !audio.paused && !audio.ended) {
+      analyser.getByteFrequencyData(freqData);
+      for (let i = 0; i < bars; i++) {
+        const val = freqData[i % freqData.length] / 255;
+        const h = Math.max(4, val * (cv.height - 6));
+        c.fillStyle = val > 0.65 ? "#FACC15" : "#38BDF8";
+        c.fillRect(i * bw + 2, cv.height - h, bw - 4, h);
+      }
+    } else if (demoBeatTimer) {
+      const t = Date.now() / 110;
+      for (let i = 0; i < bars; i++) {
+        const h = 8 + Math.abs(Math.sin(t + i * 0.4) * Math.cos(t * 0.6 - i * 0.2)) * 44;
+        c.fillStyle = i % 2 === 0 ? "#38BDF8" : "#FACC15";
+        c.fillRect(i * bw + 2, cv.height - h, bw - 4, h);
+      }
+    } else {
+      c.fillStyle = "#1E3150";
+      for (let i = 0; i < bars; i++) c.fillRect(i * bw + 2, cv.height - 4, bw - 4, 4);
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ==================== CSV BULK IMPORT PARSER (RECOGNIZED & KYORUGI QUEUES) ====================
+function parseCsvRows(rawText) {
+  const lines = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  const rows = [];
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cells = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if ((ch === "," || ch === "\t" || ch === ";") && !inQuotes) {
+        cells.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    cells.push(cur.trim());
+    if (cells.some(c => c.length > 0)) rows.push(cells);
+  }
+  return rows;
+}
+
+function parseRecCsvItems(rawText) {
+  const rows = parseCsvRows(rawText);
+  if (!rows.length) return [];
+  const defAge = document.getElementById("rset-age")?.value || (S?.recognized?.current?.ageCategory || "Senior (18+)");
+  const defWt = document.getElementById("rset-wt")?.value?.trim() || "";
+  const defP1 = getFormSelectVal("rset-p1", "rset-p1-custom");
+  const defP2 = getFormSelectVal("rset-p2", "rset-p2-custom");
+  const defP3 = getFormSelectVal("rset-p3", "rset-p3-custom");
+  const defSide = document.getElementById("rset-side")?.value || "blue";
+
+  let startIdx = 0;
+  let col = { name: 0, club: 1, age: 2, wt: 3, p1: 4, p2: 5, p3: 6, side: 7 };
+  const firstLow = rows[0].map(c => c.toLowerCase());
+  const looksHeader = firstLow.some(c => /^(name|player|athlete|competitor|club|team|age|category|weight|form1|poomsae1)$/.test(c));
+  if (looksHeader) {
+    startIdx = 1;
+    col = { name: -1, club: -1, age: -1, wt: -1, p1: -1, p2: -1, p3: -1, side: -1 };
+    firstLow.forEach((h, i) => {
+      if (h.includes("name") || h === "player" || h === "athlete" || h === "competitor") { if (col.name === -1) col.name = i; }
+      else if (h.includes("club") || h.includes("team") || h.includes("academy") || h.includes("dojang")) col.club = i;
+      else if (h.includes("age")) col.age = i;
+      else if (h.includes("weight") || h.includes("division") || h.includes("category")) col.wt = i;
+      else if (h.includes("form1") || h.includes("form 1") || h.includes("poomsae1") || h.includes("poomsae 1") || h === "r1") col.p1 = i;
+      else if (h.includes("form2") || h.includes("form 2") || h.includes("poomsae2") || h.includes("poomsae 2") || h === "r2") col.p2 = i;
+      else if (h.includes("form3") || h.includes("form 3") || h.includes("poomsae3") || h.includes("poomsae 3") || h === "r3") col.p3 = i;
+      else if (h.includes("side") || h.includes("corner")) col.side = i;
+    });
+    if (col.name === -1) col.name = 0;
+  }
+
+  const pick = (r, idx, fb) => (idx >= 0 && idx < r.length && r[idx] !== "") ? r[idx] : fb;
+  const items = [];
+  for (let i = startIdx; i < rows.length; i++) {
+    const r = rows[i];
+    const name = pick(r, col.name, "").trim();
+    if (!name) continue;
+    const age = pick(r, col.age, defAge);
+    const wt = pick(r, col.wt, defWt);
+    items.push({
+      athleteName: name,
+      club: pick(r, col.club, ""),
+      ageCategory: age,
+      weightCategory: wt,
+      category: wt ? `${age} • ${wt}` : age,
+      poomsae1: pick(r, col.p1, defP1),
+      poomsae2: pick(r, col.p2, defP2),
+      poomsae3: pick(r, col.p3, defP3),
+      side: pick(r, col.side, defSide).toLowerCase() === "red" ? "red" : "blue"
+    });
+  }
+  return items;
+}
+function previewRecCsv() {
+  const items = parseRecCsvItems(document.getElementById("rec-csv-text")?.value || "");
+  const el = document.getElementById("rec-csv-preview");
+  if (!el) return;
+  if (!items.length) { el.textContent = "0 players ready to import"; return; }
+  const sample = items.slice(0, 4).map(x => x.athleteName).join(", ");
+  el.textContent = `${items.length} player${items.length===1?'':'s'} ready: ${sample}${items.length > 4 ? '...' : ''}`;
+}
+function loadRecCsvFile(input) {
+  const f = input.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("rec-csv-text").value = String(reader.result || "");
+    previewRecCsv();
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function importRecCsv() {
+  const items = parseRecCsvItems(document.getElementById("rec-csv-text")?.value || "");
+  if (!items.length) { alert("Please paste player names or upload a valid CSV file first."); return; }
+  act({ action: "poomsae_queue_bulk_add", mode: "recognized", items }).then(res => {
+    document.getElementById("rec-csv-text").value = "";
+    previewRecCsv();
+    setTimeout(renderRecQueue, 180);
+    alert(`Imported ${items.length} player${items.length===1?'':'s'} into the Recognized Poomsae Queue!`);
+  });
+}
+function downloadRecQueueSample() {
+  downloadCSV("SUV_Recognized_Queue_Sample.csv", [
+    ["Name", "Club", "AgeCategory", "WeightCategory", "Form1", "Form2", "Form3", "Side"],
+    ["Ananya R", "SUV Academy", "Pee-Wee (Under 8)", "Under 22kg", "Punches", "Basic 1", "Basic 2", "blue"],
+    ["Rohan S", "Star TKD", "Cadet (12-14)", "Individual", "Taegeuk 4 Jang", "Taegeuk 6 Jang", "Koryo", "red"],
+    ["Divya K", "Lotus Dojang", "Senior (18+)", "Individual", "Koryo", "Keumgang", "Taebaek", "blue"]
+  ]);
+}
+
+function parseKyorugiCsvItems(rawText) {
+  const rows = parseCsvRows(rawText);
+  if (!rows.length) return [];
+  const defAge = document.getElementById("set-age")?.value || (S?.kyorugi?.match?.ageCategory || "Senior (18+)");
+  const defWt = document.getElementById("set-wt")?.value?.trim() || "";
+  let startIdx = 0;
+  let col = { bname: 0, bclub: 1, rname: 2, rclub: 3, age: 4, wt: 5, stage: 6, mnum: 7 };
+  const firstLow = rows[0].map(c => c.toLowerCase());
+  const looksHeader = firstLow.some(c => c.includes("blue") || c.includes("red") || c.includes("chung") || c.includes("hong"));
+  if (looksHeader) {
+    startIdx = 1;
+    col = { bname: -1, bclub: -1, rname: -1, rclub: -1, age: -1, wt: -1, stage: -1, mnum: -1 };
+    firstLow.forEach((h, i) => {
+      if ((h.includes("blue") || h.includes("chung")) && h.includes("club")) col.bclub = i;
+      else if (h.includes("blue") || h.includes("chung")) col.bname = i;
+      else if ((h.includes("red") || h.includes("hong")) && h.includes("club")) col.rclub = i;
+      else if (h.includes("red") || h.includes("hong")) col.rname = i;
+      else if (h.includes("age")) col.age = i;
+      else if (h.includes("weight") || h.includes("cat") || h.includes("div")) col.wt = i;
+      else if (h.includes("stage") || h.includes("round")) col.stage = i;
+      else if (h.includes("match") || h.includes("bout") || h === "no" || h === "#") col.mnum = i;
+    });
+    if (col.bname === -1) col.bname = 0;
+    if (col.rname === -1) col.rname = 1;
+  }
+  const pick = (r, idx, fb) => (idx >= 0 && idx < r.length && r[idx] !== "") ? r[idx] : fb;
+  const items = [];
+  for (let i = startIdx; i < rows.length; i++) {
+    const r = rows[i];
+    if (!looksHeader && r.length === 2) {
+      items.push({ blueName: r[0], blueClub: "", redName: r[1], redClub: "", ageCategory: defAge, weightCategory: defWt, stage: "ELIMINATION" });
+      continue;
+    }
+    const bn = pick(r, col.bname, "");
+    const rn = pick(r, col.rname, "");
+    if (!bn && !rn) continue;
+    items.push({
+      blueName: bn || "ATHLETE BLUE",
+      blueClub: pick(r, col.bclub, ""),
+      redName: rn || "ATHLETE RED",
+      redClub: pick(r, col.rclub, ""),
+      ageCategory: pick(r, col.age, defAge),
+      weightCategory: pick(r, col.wt, defWt),
+      stage: pick(r, col.stage, "ELIMINATION"),
+      matchNumber: pick(r, col.mnum, "")
+    });
+  }
+  return items;
+}
+function previewKyorugiCsv() {
+  const items = parseKyorugiCsvItems(document.getElementById("k-csv-text")?.value || "");
+  const el = document.getElementById("k-csv-preview");
+  if (!el) return;
+  if (!items.length) { el.textContent = "0 bouts ready to import"; return; }
+  el.textContent = `${items.length} bout${items.length===1?'':'s'} ready: ${items[0].blueName} vs ${items[0].redName}${items.length > 1 ? ' ...' : ''}`;
+}
+function loadKyorugiCsvFile(input) {
+  const f = input.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("k-csv-text").value = String(reader.result || "");
+    previewKyorugiCsv();
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function importKyorugiCsv() {
+  const items = parseKyorugiCsvItems(document.getElementById("k-csv-text")?.value || "");
+  if (!items.length) { alert("Please paste bouts or upload a valid CSV file first."); return; }
+  act({ action: "kyorugi_queue_bulk_add", items }).then(() => {
+    document.getElementById("k-csv-text").value = "";
+    previewKyorugiCsv();
+    setTimeout(renderQueue, 180);
+    alert(`Imported ${items.length} bout${items.length===1?'':'s'} into the Kyorugi Queue!`);
+  });
+}
+function downloadKyorugiQueueSample() {
+  downloadCSV("SUV_Kyorugi_Queue_Sample.csv", [
+    ["BlueName", "BlueClub", "RedName", "RedClub", "AgeCategory", "WeightCategory", "Stage", "MatchNumber"],
+    ["Arjun K", "SUV Academy", "Vikram S", "TKD Club", "Senior (18+)", "Male -68kg", "QF", "102"],
+    ["Karthik R", "Lotus TKD", "Manoj P", "Dragon Dojang", "Junior (15-17)", "Male -59kg", "SF", "103"]
+  ]);
+}
+
+// CSV EXPORTS
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = filename; a.click();
+}
+function exportKyorugiCSV() {
+  const rows = [["Timestamp","Match#","Category","Stage","Blue","Red","Winner","Method","Rounds","LastScore"]];
+  (S.kyorugi.history || []).forEach(h => rows.push([
+    h.timestamp, h.matchNumber, h.category, h.stage, h.blueName, h.redName,
+    h.winnerName, h.method, `${h.blueRoundsWon}-${h.redRoundsWon}`, `${h.blueScore}-${h.redScore}`
+  ]));
+  downloadCSV("SUV_Tech_Kyorugi_History.csv", rows);
+}
+function exportPoomsaeCSV(mode) {
+  const rows = mode === "recognized"
+    ? [["Rank","Name","Club","AgeCategory","Category","Forms","Round1","Round2","Round3","Presentation","AverageTotal"]]
+    : [["Rank","Name","Club","Category","Technical","Presentation","Deduction","Total"]];
+  (S[mode].rankings || []).forEach((r, i) => rows.push(
+    mode === "recognized"
+      ? [i+1, r.name, r.club, r.ageCategory || "", r.category, r.poomsae, r.r1 ?? "", r.r2 ?? "", r.r3 ?? "", r.pres, r.total]
+      : [i+1, r.name, r.club, r.category, r.tech, r.pres, r.ded, r.total]
+  ));
+  downloadCSV(`SUV_Tech_${mode}_Rankings.csv`, rows);
+}
+
+// INIT + ZERO-LATENCY WEBSOCKET CONNECTION
+fetch("/api/info").then(r => r.json()).then(d => {
+  INFO = d;
+  const qrUrl = d.qrUrl || `http://${d.lanIp}:${d.port}/referee?auto=1`;
+  document.getElementById("lan-badge").textContent = `⚡ LAN: ${d.lanIp}:${d.port}`;
+  document.getElementById("lan-modal-ip").textContent = `${d.lanIp}:${d.port}`;
+  document.getElementById("lan-modal-url").textContent = qrUrl;
+
+  const pList = d.poomsaeList || [];
+  document.getElementById("wt-poomsae-datalist").innerHTML = pList.map(p => `<option value="${p}"></option>`).join("");
+  const formOpts = pList.map(p => `<option value="${p}">${p}</option>`).join("") + `<option value="__CUSTOM__">✎ Custom Form Name...</option>`;
+  ["rec-p1", "rec-p2", "rec-p3", "rset-p1", "rset-p2", "rset-p3"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = formOpts;
+  });
+
+  const ageOpts = (d.ageCategories || []).map(a => `<option value="${a}">${a}</option>`).join("");
+  ["set-age", "rec-age", "fs-age", "rset-age"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = ageOpts;
+  });
+
+  const cList = d.courtList || Array.from({length: 12}, (_, i) => `COURT ${i+1}`);
+  const courtOpts = cList.map(c => `<option value="${c}">${c}</option>`).join("") + `<option value="__CUSTOM__">✎ Custom Court...</option>`;
+  ["global-court-select", "set-mat-sel", "rset-mat-sel", "cfg-mat-sel"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = courtOpts;
+  });
+
+  const bp = d.breakPresets || {};
+  document.getElementById("sched-preset-grid").innerHTML = Object.entries(bp).map(([k, v]) => `
+    <button class="preset-btn" onclick="startPresetSchedule('${k}')">
+      ${v.title}
+      <small>${fmt(v.duration)}</small>
+    </button>
+  `).join("");
+  if (S) render(S);
+});
+loadMusicList();
+
+function connectWS() {
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  try {
+    ws = new WebSocket(`${proto}//${location.host}/ws`);
+    ws.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (_) {} };
+    ws.onclose = () => { setTimeout(connectWS, 900); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+  } catch (_) {
+    const es = new EventSource("/api/events");
+    es.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (_) {} };
+    es.onerror = () => { es.close(); setTimeout(connectWS, 1500); };
+  }
+}
+connectWS();
+</script>
+</body>
+</html>

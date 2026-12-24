@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark">
+
+    <ScrollView
+        android:id="@+id/setupContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="20dp">
+
+            <ImageView
+                android:layout_width="98dp"
+                android:layout_height="98dp"
+                android:src="@drawable/suv_logo"
+                android:background="@drawable/bg_logo_frame"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:layout_marginTop="6dp"
+                android:contentDescription="SUV Tech Solutions" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SUV TECH SOLUTIONS"
+                android:textColor="@color/accent_cyan"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/tvWifiBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Checking Wi-Fi network..."
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/tvPhoneIp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Phone IP: detecting..."
+                android:textColor="@color/accent_yellow"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:id="@+id/discoveredCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_discovered"
+                android:padding="14dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="● PC CONTROL SERVER FOUND ON WI-FI"
+                    android:textColor="#4ADE80"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/discoveredInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="COURT 1 • 192.168.1.10:8080"
+                    android:textColor="@color/accent_yellow"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="4dp" />
+
+                <Button
+                    android:id="@+id/btnQuickConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="TAP TO AUTO-CONNECT"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="@color/accent_green"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/errorCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_error"
+                android:padding="12dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvErrorTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CONNECTION FAILED"
+                    android:textColor="#FCA5A5"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvErrorDetail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="#FECACA"
+                    android:textSize="12sp"
+                    android:layout_marginTop="4dp" />
+
+                <Button
+                    android:id="@+id/btnOpenChrome"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:text="OPEN IN CHROME BROWSER INSTEAD"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#991B1B"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/scanStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Scanning Wi-Fi (UDP + Subnet Probe) for PC Server..."
+                    android:textColor="@color/accent_cyan"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PC CONTROL IP &amp; PORT"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etServerIp"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="e.g. 192.168.137.1:8080"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#64748B"
+                    android:textStyle="bold"
+                    android:background="@drawable/bg_input"
+                    android:padding="12dp"
+                    android:inputType="textUri"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="JUDGE SEAT (AUTO = JUDGE 1, 2, 3...)"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spJudge"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input"
+                    android:popupBackground="#0D182C"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="14dp" />
+
+                <Button
+                    android:id="@+id/btnConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="CONNECT TO PC CONTROL"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="@color/accent_blue" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="9dp">
+
+                    <Button
+                        android:id="@+id/btnRescan"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:text="SCAN WI-FI"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#E2E8F0"
+                        android:backgroundTint="#1E293B"
+                        android:layout_marginEnd="6dp" />
+
+                    <Button
+                        android:id="@+id/btnOfflineDemo"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:text="OFFLINE DEMO"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#CBD5E1"
+                        android:backgroundTint="#1E293B"
+                        android:layout_marginStart="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <WebView
+        android:id="@+id/refereeWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+</FrameLayout>
